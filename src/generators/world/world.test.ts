@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   BIOME,
   DEFAULT_WORLD_PARAMS,
+  MAX_BLOCKS,
+  MAX_HOUSE_SLOPE,
   MAX_TREE_SLOPE,
   generateWorld,
   heightAt,
@@ -69,6 +71,72 @@ describe('generateWorld', () => {
     expect(BIOME.ocean).toBe(0);
     expect(d.heights.length).toBe(d.n * d.n);
     expect(d.colors.length).toBe(d.n * d.n * 3);
+  });
+});
+
+describe('RF-45 buildings, clouds and blocky cap', () => {
+  const B: WorldParams = { ...P, buildings: 1 };
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const built = seeds.map((s) => generateWorld(s, B));
+  const kinds = (d: ReturnType<typeof generateWorld>, k: string) => d.features.filter((f) => f.kind === k);
+
+  it('is deterministic and leaves old features untouched', () => {
+    expect(generateWorld(3, B)).toEqual(generateWorld(3, B));
+    const old = generateWorld(3, P).features;
+    expect(generateWorld(3, B).features.slice(0, old.length)).toEqual(old);
+  });
+
+  it('buildings=0 yields no houses or bridges', () => {
+    for (const s of seeds) expect(generateWorld(s, P).features.some((f) => f.kind === 'house' || f.kind === 'bridge')).toBe(false);
+  });
+
+  it('places houses above sea level on gentle slopes', () => {
+    const houses = built.flatMap((d) => kinds(d, 'house').map((f) => ({ d, f })));
+    expect(houses.length).toBeGreaterThan(0);
+    for (const { d, f } of houses) {
+      expect(f.y).toBeGreaterThan(0);
+      const [i, j] = nearest(d, f.x, f.z);
+      expect(slopeAt(d, i, j)).toBeLessThanOrEqual(MAX_HOUSE_SLOPE);
+    }
+  });
+
+  it('clusters houses into villages', () => {
+    let sum = 0, cnt = 0;
+    for (const d of built) {
+      const h = kinds(d, 'house');
+      for (const a of h) {
+        sum += Math.min(...h.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.z - b.z)));
+        cnt++;
+      }
+    }
+    expect(cnt).toBeGreaterThan(0);
+    expect(sum / cnt).toBeLessThan(12);
+  });
+
+  it('puts bridges only on river cells', () => {
+    const bridges = built.flatMap((d) => kinds(d, 'bridge').map((f) => ({ d, f })));
+    expect(bridges.length).toBeGreaterThan(0);
+    for (const { d, f } of bridges) {
+      const [i, j] = nearest(d, f.x, f.z);
+      const near = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => d.biomes[(j + b) * d.n + i + a]));
+      expect(near).toContain(BIOME.river);
+      expect(f.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('clouds are deterministic and scale with coverage', () => {
+    const c = (clouds: number) => generateWorld(2, { ...P, clouds }).clouds;
+    expect(c(0.5)).toEqual(c(0.5));
+    expect(c(0)).toHaveLength(0);
+    expect(c(1).length).toBeGreaterThan(c(0.3).length);
+  });
+
+  it('blocky output never exceeds the instance cap at resolution 256 and minimum block size', () => {
+    const d = generateWorld(5, { ...DEFAULT_WORLD_PARAMS, resolution: 256, blocky: true, blockSize: 0.5 });
+    expect(d.blocks!.count).toBeLessThanOrEqual(MAX_BLOCKS);
+    expect(d.blocks!.matrices.length).toBe(d.blocks!.count * 16);
+    expect(d.effectiveBlockSize).toBeGreaterThan(0.5);
+    expect(generateWorld(5, { ...P, blocky: true, blockSize: 8 }).effectiveBlockSize).toBe(8);
   });
 });
 
