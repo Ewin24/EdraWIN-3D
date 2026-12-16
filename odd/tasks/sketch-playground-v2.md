@@ -22,16 +22,18 @@ Out of scope until decided: RF-92 public gallery (open decision "¿Habrá galer�
 | ID | Specs | Route | Status | Commit |
 | --- | --- | --- | --- | --- |
 | T0 Prep: effects module split, creature stubs, uiStore.quality, deps (vite-plugin-pwa, @playwright/test) | all | inline | done | 662cb59, dd0f836 |
-| U1 Code-splitting + adaptive quality monitor | S1, S2 | delegated sonnet, parallel | pending | |
-| U2 PWA | S3 | delegated sonnet, parallel | pending | |
-| U3 Heads v2 | S4 | delegated sonnet, parallel | pending | |
-| U4 World v2 | S5 | delegated sonnet, parallel | pending | |
-| U5 Hatching + HDRI + quality consumers | S6, S2 | delegated sonnet, parallel | pending | |
-| U6 Creatures | S7 | delegated sonnet, parallel | pending | |
-| U7 Reference sheet | S8 | delegated sonnet, parallel | pending | |
-| U8 E2E + CI job | S9 | delegated sonnet, parallel | pending | |
+| U1 Code-splitting + adaptive quality monitor | S1, S2 | delegated sonnet, parallel | done (entry 515→371 KB gzip) | 5ed0faf |
+| U2 PWA | S3 | delegated sonnet, parallel | done (offline reload verified) | 0825ab3 |
+| U3 Heads v2 | S4 | delegated sonnet, parallel | done (13 tests) | d1633be |
+| U4 World v2 | S5 | delegated sonnet, parallel | done (16 tests; random world enables buildings/clouds) | d0c6ba7 |
+| U5 Hatching + HDRI + quality consumers | S6, S2 | delegated sonnet, parallel | done (33 tests; 3 CC0 HDRIs) | a29e514 |
+| U6 Creatures | S7 | delegated sonnet, parallel | done (5 tests) | 476f0ca |
+| U7 Reference sheet | S8 | delegated sonnet, parallel | done (29 io tests) | d1e130b |
+| U8 E2E + CI job | S9 | delegated sonnet, parallel | done (2 E2E pass on chromium) | see log |
 
 ## Log
 
 - L1 (2026-12-16, user): "pr a main y mezclalo, luego continua, tambien apenas tengas, ponle favico"
 - L2 PR #1 (feat/v1 → main) opened, CI build passed on Linux (35 s), deploy skipped (no secrets), merged as 4bffd9a; push run on main succeeded.
+- L3 All U1–U8 committed on feat/v2. Unit 158/158, E2E 2/2 (chromium, swiftshader), lint clean, build green, entry chunk 371 KB gzip, PWA precache 34 entries. Inline fixes: vitest excludes tests/e2e; world seed input renamed "World seed"/"Semilla del mundo" (a11y + E2E label clash); playwright output ignored.
+- L4 Open: nothing visually reviewed in a browser by the agents (E2E only proves render + determinism); hatching is screen-space; Firefox/WebKit E2E not run; RF-92 gallery awaits the accounts decision; Cloudflare secrets/KV still missing.
