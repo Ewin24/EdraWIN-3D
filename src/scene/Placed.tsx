@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import * as THREE from 'three';
 import { TransformControls } from '@react-three/drei';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -17,7 +18,9 @@ function placeHighlight(e: ThreeEvent<MouseEvent>) {
   useSceneStore.getState().updateKeyLight({ azimuth, elevation });
 }
 
-export function Mesh({ o, geometry }: { o: SceneObject; geometry: THREE.BufferGeometry | null }) {
+type Extra = { clippingPlanes?: THREE.Plane[]; children?: ReactNode };
+
+export function Mesh({ o, geometry, clippingPlanes, children }: { o: SceneObject; geometry: THREE.BufferGeometry | null } & Extra) {
   const select = useSceneStore((s) => s.select);
   if (!geometry) return null;
   return (
@@ -26,12 +29,17 @@ export function Mesh({ o, geometry }: { o: SceneObject; geometry: THREE.BufferGe
       castShadow
       receiveShadow
       onClick={(e) => {
-        e.stopPropagation();
-        if (e.altKey || useUiStore.getState().placeHighlight) placeHighlight(e);
-        else select(o.id);
+        if (e.altKey || useUiStore.getState().placeHighlight) {
+          e.stopPropagation();
+          placeHighlight(e);
+        } else if (!o.locked) {
+          e.stopPropagation();
+          select(o.id);
+        }
       }}
     >
-      <SceneMaterial color={o.material.color} roughness={o.material.roughness} />
+      <SceneMaterial color={o.material.color} roughness={o.material.roughness} clippingPlanes={clippingPlanes} />
+      {children}
     </mesh>
   );
 }
@@ -39,12 +47,12 @@ export function Mesh({ o, geometry }: { o: SceneObject; geometry: THREE.BufferGe
 const vec = (v: THREE.Vector3 | THREE.Euler): Vec3 => [v.x, v.y, v.z];
 const same = (a: Vec3, b: Vec3) => a.every((n, i) => Math.abs(n - b[i]) < 1e-6);
 
-export function Placed({ o, geometry }: { o: SceneObject; geometry: THREE.BufferGeometry | null }) {
+export function Placed({ o, geometry, clippingPlanes, children }: { o: SceneObject; geometry: THREE.BufferGeometry | null } & Extra) {
   const selected = useSceneStore((s) => s.selectedId === o.id);
   const mode = useUiStore((s) => s.transformMode);
-  const mesh = <Mesh o={o} geometry={geometry} />;
+  const mesh = <Mesh o={o} geometry={geometry} clippingPlanes={clippingPlanes}>{children}</Mesh>;
   const { position, rotation, scale } = o.transform;
-  if (!selected) return <group position={position} rotation={rotation} scale={scale}>{mesh}</group>;
+  if (!selected || o.locked) return <group position={position} rotation={rotation} scale={scale}>{mesh}</group>;
   return (
     <TransformControls
       mode={mode}
