@@ -48,7 +48,10 @@ export function Viewport() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <Canvas shadows="variance" gl={{ preserveDrawingBuffer: false }} onPointerMissed={() => select(null)}>
+    <Canvas shadows="variance" gl={{ preserveDrawingBuffer: false }}
+      onCreated={({ gl }) => {
+        gl.localClippingEnabled = true;
+      }} onPointerMissed={() => select(null)}>
       <color attach="background" args={[background]} />
       <CaptureRef />
       <CameraRig />

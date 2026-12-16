@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { MeshStandardMaterial, Uniform } from 'three';
+import { MeshStandardMaterial, Uniform, type Plane } from 'three';
 import { Effect, EffectAttribute } from 'postprocessing';
 import { EffectComposer } from '@react-three/postprocessing';
 import { useSceneStore } from '../state/store';
@@ -29,24 +29,41 @@ class PosterizedStandardMaterial extends MeshStandardMaterial {
   }
 }
 
-function PosterizedMaterial({ color, roughness, steps }: { color: string; roughness: number; steps: number }) {
+type MaterialProps = {
+  color: string;
+  roughness: number;
+  /** Use per-vertex / per-instance colors (worlds, terrain) in colored modes. */
+  vertexColors?: boolean;
+  /** Local clipping planes (object cuts). */
+  clippingPlanes?: Plane[];
+};
+
+function PosterizedMaterial({ color, roughness, steps, clippingPlanes }: Omit<MaterialProps, 'vertexColors'> & { steps: number }) {
   const material = useMemo(() => new PosterizedStandardMaterial(), []);
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => {
     material.setSteps(steps);
   }, [material, steps]);
-  return <primitive object={material} attach="material" color={color} roughness={roughness} />;
+  return <primitive object={material} attach="material" color={color} roughness={roughness} clippingPlanes={clippingPlanes ?? null} />;
 }
 
 /** Material for any scene mesh (objects, terrain, ground), driven by scene.render. */
-export function SceneMaterial({ color, roughness }: { color: string; roughness: number }) {
+export function SceneMaterial({ color, roughness, vertexColors = false, clippingPlanes }: MaterialProps) {
+  const clip = clippingPlanes ?? null;
   const render = useSceneStore((s) => s.scene.render);
   const kind = materialKind(render.mode);
-  if (kind === 'basic') return <meshBasicMaterial color="#ffffff" />;
-  if (kind === 'flat') return <meshStandardMaterial color={FLAT_GREY} roughness={roughness} />;
+  if (kind === 'basic') return <meshBasicMaterial color="#ffffff" clippingPlanes={clip} />;
+  if (kind === 'flat') return <meshStandardMaterial color={FLAT_GREY} roughness={roughness} clippingPlanes={clip} />;
   if (kind === 'posterized')
-    return <PosterizedMaterial color="#ffffff" roughness={roughness} steps={effectiveSteps(render) ?? 4} />;
-  return <meshStandardMaterial color={color} roughness={roughness} />;
+    return <PosterizedMaterial color="#ffffff" roughness={roughness} steps={effectiveSteps(render) ?? 4} clippingPlanes={clippingPlanes} />;
+  return (
+    <meshStandardMaterial
+      color={vertexColors ? '#ffffff' : color}
+      vertexColors={vertexColors}
+      roughness={roughness}
+      clippingPlanes={clip}
+    />
+  );
 }
 
 // Screen-space edges: Sobel on linear view depth, so silhouettes and strong creases get black lines.
