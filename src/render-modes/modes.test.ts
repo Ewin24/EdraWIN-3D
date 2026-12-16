@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { effectiveSteps, materialKind, outlinesActive } from './modes';
-import type { RenderState } from '../state/scene';
+import { defaultScene, type RenderState } from '../state/scene';
 
 const r = (p: Partial<RenderState>): RenderState => ({
+  ...defaultScene().render,
   mode: 'pbr',
   valueSteps: 4,
   outlines: false,

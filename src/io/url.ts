@@ -1,5 +1,5 @@
 import LZString from 'lz-string';
-import { SCENE_VERSION, type Scene } from '../state/scene';
+import { SCENE_VERSION, normalizeScene, type Scene } from '../state/scene';
 
 // Above ~2000 chars v1 will use short links; for the MVP we only expose the check.
 export const URL_SOFT_LIMIT = 2000;
@@ -21,7 +21,7 @@ export function decodeScene(s: string): Scene | null {
       Array.isArray(o.objects) &&
       typeof o.seed === 'number' &&
       ['lights', 'camera', 'render', 'environment', 'aids'].every((k) => isObj(o[k]));
-    return ok ? (o as unknown as Scene) : null;
+    return ok ? normalizeScene(o) : null;
   } catch {
     return null;
   }

@@ -1,11 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
-import type { RenderMode } from '../state/scene';
 import { QUICK_VIEWS, viewPosition } from '../scene/camera/math';
 import { capture } from '../scene/capture';
-import { Check, ColorField, Select, Slider } from './controls';
+import { Select, Slider } from './controls';
 
-const MODES: RenderMode[] = ['pbr', 'flat', 'values', 'notan', 'lines'];
 const GRIDS = ['none', '3x3', '4x4', 'custom'] as const;
 
 /** Camera as currently orbited, so switching view/type starts from what the user sees. */
@@ -22,8 +20,8 @@ function liveCamera() {
 
 export function ViewSection() {
   const { t } = useTranslation();
-  const { camera, render, environment: env, aids } = useSceneStore((s) => s.scene);
-  const { updateCamera, updateRender, updateEnvironment, updateAids } = useSceneStore.getState();
+  const { camera, aids } = useSceneStore((s) => s.scene);
+  const { updateCamera, updateAids } = useSceneStore.getState();
   const setCustom = (i: 0 | 1, v: number) => {
     const g: [number, number] = [...aids.gridCustom];
     g[i] = Math.min(20, Math.max(1, Math.floor(v) || 1));
@@ -61,25 +59,6 @@ export function ViewSection() {
             </button>
           ))}
         </div>
-      </details>
-      <details>
-        <summary>{t('section.render')}</summary>
-        <Select
-          label={t('render.mode')}
-          value={render.mode}
-          options={MODES.map((m) => ({ value: m, label: t(`render.${m}`) }))}
-          onChange={(mode) => updateRender({ mode })}
-        />
-        <Slider label={t('render.steps')} value={render.valueSteps} min={2} max={7} step={1} onChange={(valueSteps) => updateRender({ valueSteps })} />
-        <Check label={t('render.outlines')} checked={render.outlines} onChange={(outlines) => updateRender({ outlines })} />
-        <Slider label={t('render.outlineWidth')} value={render.outlineWidth} min={1} max={8} step={0.5} onChange={(outlineWidth) => updateRender({ outlineWidth })} />
-      </details>
-      <details>
-        <summary>{t('section.environment')}</summary>
-        <Check label={t('env.ground')} checked={env.ground} onChange={(ground) => updateEnvironment({ ground })} />
-        <ColorField label={t('env.groundColor')} value={env.groundColor} onChange={(groundColor) => updateEnvironment({ groundColor })} />
-        <Slider label={t('env.groundRoughness')} value={env.groundRoughness} min={0} max={1} step={0.05} onChange={(groundRoughness) => updateEnvironment({ groundRoughness })} />
-        <ColorField label={t('env.background')} value={env.background} onChange={(background) => updateEnvironment({ background })} />
       </details>
       <details>
         <summary>{t('section.aids')}</summary>

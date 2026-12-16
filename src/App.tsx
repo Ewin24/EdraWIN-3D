@@ -5,6 +5,8 @@ import { useUndoShortcuts } from './app/useUndoShortcuts';
 import { Viewport } from './scene/Viewport';
 import { GridOverlay } from './drawing-aids/GridOverlay';
 import { Panel } from './ui/Panel';
+import { AidsOverlay } from './drawing-aids/AidsOverlay';
+import { PracticeOverlay } from './practice/PracticeOverlay';
 
 export default function App() {
   useUndoShortcuts();
@@ -21,6 +23,8 @@ export default function App() {
       <div className="viewport">
         <Viewport />
         <GridOverlay />
+        <AidsOverlay />
+        <PracticeOverlay />
       </div>
       <Panel />
     </>

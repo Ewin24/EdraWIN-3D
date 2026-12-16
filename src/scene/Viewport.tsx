@@ -8,6 +8,7 @@ import { useUiStore } from '../ui/uiStore';
 import { CameraRig } from './camera/CameraRig';
 import { Objects } from './Objects';
 import { capture } from './capture';
+import { EnvironmentLayer } from '../environment/EnvironmentLayer';
 
 function CaptureRef() {
   const gl = useThree((s) => s.gl);
@@ -52,6 +53,7 @@ export function Viewport() {
       <CaptureRef />
       <CameraRig />
       <Lights />
+      <EnvironmentLayer />
       <Ground />
       <Objects />
       <RenderEffects />

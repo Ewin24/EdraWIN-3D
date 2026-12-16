@@ -6,6 +6,13 @@ import { ObjectsSection } from './ObjectsSection';
 import { LightingSection } from './LightingSection';
 import { ViewSection } from './ViewSection';
 import { IoSection } from './IoSection';
+import { RenderSection } from './RenderSection';
+import { EnvironmentSection } from './EnvironmentSection';
+import { WorldSection } from './WorldSection';
+import { HeadSection } from './HeadSection';
+import { ShapesSection } from './ShapesSection';
+import { OutlinerSection } from './OutlinerSection';
+import { PracticeSection } from '../practice/PracticeSection';
 
 export function Panel() {
   const { t, i18n } = useTranslation();
@@ -38,8 +45,15 @@ export function Panel() {
           </label>
         </div>
         <ObjectsSection />
+        <OutlinerSection />
+        <ShapesSection />
+        <WorldSection />
+        <HeadSection />
         <LightingSection />
         <ViewSection />
+        <RenderSection />
+        <EnvironmentSection />
+        <PracticeSection />
         <IoSection />
       </aside>
     </>
