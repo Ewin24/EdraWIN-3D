@@ -1,0 +1,15 @@
+{
+  "renderv1": {
+    "wireframe": "Wireframe",
+    "construction": "Construction lines",
+    "falseColor": "False colors",
+    "ao": "Ambient occlusion",
+    "fc": {
+      "light": "Light",
+      "core": "Form shadow",
+      "cast": "Cast shadow",
+      "highlight": "Highlight",
+      "reflected": "Reflected light"
+    }
+  }
+}
