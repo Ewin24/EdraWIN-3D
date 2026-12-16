@@ -34,7 +34,7 @@ export function drawGrid(
 
 // Renders at (w, h) and copies the result into a 2D canvas, then restores the renderer.
 // The copy happens synchronously right after render, so preserveDrawingBuffer is not needed.
-function renderToCanvas(
+export function renderToCanvas(
   gl: THREE.WebGLRenderer,
   scene: THREE.Scene,
   camera: THREE.Camera,
