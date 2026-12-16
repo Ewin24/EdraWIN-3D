@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
@@ -10,6 +11,44 @@ import { createShortLink } from '../io/shortLink';
 import { exportSceneJson, importSceneJson } from '../io/json';
 import { exportGlb } from '../io/gltf';
 import { Check, Select } from './controls';
+import { defaultViews, exportSheetPdf, exportSheetPng, renderViews, type Paper, type SheetCount } from '../io/sheet';
+
+function ReferenceSheet() {
+  const { t } = useTranslation();
+  const [count, setCount] = useState<SheetCount>(4);
+  const [paper, setPaper] = useState<Paper>('a4');
+  const [landscape, setLandscape] = useState(false);
+  const [withGrid, setWithGrid] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const run = async (kind: 'pdf' | 'png') => {
+    const { camera, controls } = capture;
+    if (!camera) return;
+    setBusy(true);
+    try {
+      const sc = useSceneStore.getState().scene;
+      const target: [number, number, number] = controls ? [controls.target.x, controls.target.y, controls.target.z] : [...sc.camera.target];
+      const dist = camera.position.distanceTo(new THREE.Vector3(...target));
+      const views = defaultViews(count, target, dist);
+      const rendered = await renderViews(views, 800, 4 / 3, withGrid ? gridDims(sc.aids) : null);
+      const title = `${t('sheet.title')} - ${t('sheet.caption', { seed: sc.seed, date: new Date().toLocaleDateString() })}`;
+      const o = { views: rendered, count, paper, landscape, title, labelOf: (v: string) => t(`sheet.view.${v}`) };
+      if (kind === 'pdf') exportSheetPdf(o);
+      else await exportSheetPng(o);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Select label={t('sheet.views')} value={count} options={([4, 6, 9] as SheetCount[]).map((v) => ({ value: v, label: String(v) }))} onChange={setCount} />
+      <Select label={t('sheet.paper')} value={paper} options={[{ value: 'a4' as Paper, label: 'A4' }, { value: 'letter' as Paper, label: 'Letter' }]} onChange={setPaper} />
+      <Check label={t('sheet.landscape')} checked={landscape} onChange={setLandscape} />
+      <Check label={t('sheet.grid')} checked={withGrid} onChange={setWithGrid} />
+      <button type="button" disabled={busy} onClick={() => void run('pdf')}>{t('sheet.pdf')}</button>
+      <button type="button" disabled={busy} onClick={() => void run('png')}>{t('sheet.png')}</button>
+    </>
+  );
+}
 
 function ExportShare() {
   const { t } = useTranslation();
@@ -132,6 +171,10 @@ export function IoSection() {
       <details>
         <summary>{t('section.export')}</summary>
         <ExportShare />
+      </details>
+      <details>
+        <summary>{t('sheet.title')}</summary>
+        <ReferenceSheet />
       </details>
       <details>
         <summary>{t('section.saved')}</summary>

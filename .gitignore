@@ -4,3 +4,5 @@ dist
 .codegraph
 coverage
 *.tsbuildinfo
+playwright-report
+test-results

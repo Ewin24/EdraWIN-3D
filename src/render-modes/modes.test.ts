@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composerNeeded, effectiveSteps, materialKind, outlinesActive } from './modes';
+import { composerNeeded, effectiveSteps, hatchLayers, materialKind, outlinesActive } from './modes';
 import { defaultScene, type RenderState } from '../state/scene';
 
 const r = (p: Partial<RenderState>): RenderState => ({
@@ -50,5 +50,31 @@ describe('render mode helpers', () => {
     expect(composerNeeded(r({ outlines: true }))).toBe(true);
     expect(composerNeeded(r({ ao: true }))).toBe(true);
     expect(composerNeeded(r({ mode: 'lines' }))).toBe(true);
+  });
+});
+
+describe('hatching modes (RF-76)', () => {
+  it('materialKind maps hatching and charcoal', () => {
+    expect(materialKind('hatching')).toBe('hatching');
+    expect(materialKind('charcoal')).toBe('charcoal');
+    expect(materialKind('hatching', true)).toBe('falseColor');
+  });
+  it('effectiveSteps is null for hatching/charcoal', () => {
+    expect(effectiveSteps(r({ mode: 'hatching' }))).toBeNull();
+    expect(effectiveSteps(r({ mode: 'charcoal' }))).toBeNull();
+  });
+  it('hatching needs no composer', () => {
+    expect(composerNeeded(r({ mode: 'hatching' }))).toBe(false);
+  });
+  it('hatchLayers: paper is empty, darker means more layers (max 4), monotonic', () => {
+    expect(hatchLayers(1, 4)).toBe(0);
+    expect(hatchLayers(0, 4)).toBe(4);
+    let prev = 0;
+    for (let l = 1; l >= 0; l -= 0.05) {
+      const n = hatchLayers(l, 4);
+      expect(n).toBeGreaterThanOrEqual(prev);
+      prev = n;
+    }
+    expect(hatchLayers(0.5, 10)).toBeGreaterThanOrEqual(hatchLayers(0.5, 1));
   });
 });

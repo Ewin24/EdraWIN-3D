@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
 import type { SceneObject } from '../state/scene';
@@ -25,6 +25,16 @@ export function WorldSection() {
   const seed = useSceneStore((s) => s.scene.seed);
   const [draft, setDraft] = useState<Partial<WorldParams>>({});
   const p: WorldParams = { ...toWorldParams(world?.params ?? {}), ...draft };
+  const [effective, setEffective] = useState<number | null>(null);
+  const wp = world?.params;
+  useEffect(() => {
+    if (!wp || wp.blocky !== true) return;
+    let off = false;
+    generateWorldAsync(Number(wp.seed ?? 1), toWorldParams(wp)).then((d) => !off && setEffective(d.effectiveBlockSize), () => {});
+    return () => {
+      off = true;
+    };
+  }, [wp]);
   const set = <K extends keyof WorldParams>(k: K, v: WorldParams[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
   const generate = (s: number) => {
@@ -47,11 +57,14 @@ export function WorldSection() {
 
   const randomWorld = () => {
     const s = randomSeed(), st = useSceneStore.getState();
+    // Generator defaults keep buildings/clouds at 0 so old worlds stay identical (RNF-10);
+    // a fresh random world turns them on unless the user already picked a value.
+    const rp = { ...p, buildings: p.buildings || 0.5, clouds: p.clouds || 0.4 };
     const obj: SceneObject = {
       id: `world-${s}`,
       generator: 'world',
       name: t('world.title'),
-      params: { ...p, seed: s },
+      params: { ...rp, seed: s },
       transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
       material: { color: '#ffffff', roughness: 0.95 },
     };
@@ -64,7 +77,7 @@ export function WorldSection() {
     });
     st.select(null);
     setDraft({});
-    void applyComposition(s, p);
+    void applyComposition(s, rp);
   };
 
   return (
@@ -83,8 +96,12 @@ export function WorldSection() {
       <Slider label={t('world.heightScale')} value={p.heightScale} min={4} max={80} step={1} onChange={(v) => set('heightScale', v)} />
       <Slider label={t('world.biomeScale')} value={p.biomeScale} min={0.4} max={3} step={0.05} onChange={(v) => set('biomeScale', v)} />
       <Slider label={t('world.vegetation')} value={p.vegetation} min={0} max={1} step={0.05} onChange={(v) => set('vegetation', v)} />
+      <Slider label={t('world.buildings')} value={p.buildings} min={0} max={1} step={0.05} onChange={(v) => set('buildings', v)} />
+      <Slider label={t('world.clouds')} value={p.clouds} min={0} max={1} step={0.05} onChange={(v) => set('clouds', v)} />
+      {p.clouds > 0 && <Slider label={t('world.cloudHeight')} value={p.cloudHeight} min={20} max={150} step={5} onChange={(v) => set('cloudHeight', v)} />}
       <Check label={t('world.blocky')} checked={p.blocky} onChange={(v) => set('blocky', v)} />
       {p.blocky && <Slider label={t('world.blockSize')} value={p.blockSize} min={0.5} max={8} step={0.5} onChange={(v) => set('blockSize', v)} />}
+      {p.blocky && world?.params.blocky === true && effective !== null && effective !== p.blockSize && <p className="hint">{t('world.effectiveBlockSize', { size: effective })}</p>}
       <button type="button" onClick={() => generate(seed)}>{t('world.generate')}</button>
       {world && (
         <button type="button" onClick={() => void applyComposition(Number(world.params.seed ?? seed), toWorldParams(world.params))}>

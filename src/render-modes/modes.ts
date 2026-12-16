@@ -1,6 +1,6 @@
 import type { RenderMode, RenderState } from '../state/scene';
 
-export type MaterialKind = 'standard' | 'flat' | 'posterized' | 'basic' | 'falseColor';
+export type MaterialKind = 'standard' | 'flat' | 'posterized' | 'basic' | 'falseColor' | 'hatching' | 'charcoal';
 
 /** Number of tonal bands for values/notan; null when the mode does not posterize. */
 export function effectiveSteps(render: RenderState): number | null {
@@ -28,9 +28,21 @@ export function materialKind(mode: RenderMode, falseColor = false): MaterialKind
     case 'values':
     case 'notan':
       return 'posterized';
+    case 'hatching':
+    case 'charcoal':
+      return mode;
     case 'lines':
       return 'basic';
     default:
       return 'standard';
   }
+}
+
+/**
+ * Active cross-hatch layers (0 = bare paper, 4 = darkest) for a lit luminance 0-1.
+ * Mirrors the shader thresholds: layer i switches on when (1 - l) * k > i, k grows with density.
+ */
+export function hatchLayers(luminance: number, density: number): number {
+  const k = 3 + density / 4;
+  return Math.max(0, Math.min(4, Math.ceil((1 - luminance) * k - 1e-9)));
 }

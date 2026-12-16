@@ -12,7 +12,7 @@ export type PrimitiveKind =
   | 'hemisphere';
 export type SceneObject = {
   id: string;
-  generator: 'primitive' | 'composition' | 'landscape' | 'world' | 'head' | 'organic' | 'lathe' | 'csg';
+  generator: 'primitive' | 'composition' | 'landscape' | 'world' | 'head' | 'organic' | 'lathe' | 'csg' | 'creature';
   params: Record<string, number | string | boolean>;
   transform: { position: Vec3; rotation: Vec3; scale: Vec3 };
   material: { color: string; roughness: number };
@@ -38,6 +38,9 @@ export type Lights = {
   extra: ExtraLight[];
   preset: string; // '' = custom
   sun: { enabled: boolean; hour: number }; // hour 0-24 drives key light when enabled
+  hdri?: string; // '' = none; file base name under /hdri
+  hdriIntensity?: number;
+  hdriBackground?: boolean;
 };
 export type CameraState = {
   type: 'perspective' | 'orthographic';
@@ -52,7 +55,7 @@ export type CameraState = {
   section: { enabled: boolean; axis: 'x' | 'y' | 'z'; offset: number };
 };
 export type SavedCamera = { name: string } & Pick<CameraState, 'type' | 'focalMm' | 'position' | 'target'>;
-export type RenderMode = 'pbr' | 'flat' | 'values' | 'notan' | 'lines';
+export type RenderMode = 'pbr' | 'flat' | 'values' | 'notan' | 'lines' | 'hatching' | 'charcoal';
 export type RenderState = {
   mode: RenderMode;
   valueSteps: number;
@@ -62,6 +65,8 @@ export type RenderState = {
   constructionLines: boolean;
   falseColor: boolean;
   ao: boolean;
+  hatchDensity?: number; // lines per unit, 1-10
+  hatchWidth?: number; // 0.1-1
 };
 export type Environment = {
   ground: boolean;
@@ -114,6 +119,9 @@ export function defaultScene(): Scene {
       extra: [],
       preset: '',
       sun: { enabled: false, hour: 15 },
+      hdri: '',
+      hdriIntensity: 1,
+      hdriBackground: false,
     },
     camera: {
       type: 'perspective',
@@ -137,6 +145,8 @@ export function defaultScene(): Scene {
       constructionLines: false,
       falseColor: false,
       ao: false,
+      hatchDensity: 4,
+      hatchWidth: 0.4,
     },
     environment: {
       ground: true,

@@ -14,6 +14,13 @@
     "lips": "Labios",
     "ears": "Orejas",
     "chin": "Mentón",
-    "detail": "Detalle"
+    "detail": "Detalle",
+    "smile": "Sonrisa",
+    "anger": "Enojo",
+    "surprise": "Sorpresa",
+    "neutral": "Neutral",
+    "expressions": "Expresiones",
+    "neck": "Cuello",
+    "torso": "Torso"
   }
 }

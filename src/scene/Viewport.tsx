@@ -1,8 +1,11 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import type { OrbitControls } from 'three-stdlib';
 import { useSceneStore } from '../state/store';
-import { SceneMaterial, RenderEffects } from '../render-modes';
+import { SceneMaterial } from '../render-modes';
+import { composerNeeded } from '../render-modes/modes';
+import { SceneLazy } from './Lazy';
+import { QualityMonitor } from './perf/QualityMonitor';
 import { Lights } from '../lighting/Lights';
 import { useUiStore } from '../ui/uiStore';
 import { CameraRig } from './camera/CameraRig';
@@ -32,11 +35,15 @@ function Ground() {
   );
 }
 
+const RenderEffects = lazy(() => import('../render-modes/effects').then((m) => ({ default: m.RenderEffects })));
+
 const KEYS = { w: 'translate', e: 'rotate', r: 'scale' } as const;
 
 export function Viewport() {
   const background = useSceneStore((s) => s.scene.environment.background);
   const colorMode = useSceneStore((s) => s.scene.environment.backgroundMode === 'color');
+  const effects = useSceneStore((s) => composerNeeded(s.scene.render) || s.scene.render.constructionLines);
+  const dpr = useUiStore((s) => s.quality.dpr);
   const select = useSceneStore((s) => s.select);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -49,7 +56,7 @@ export function Viewport() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <Canvas shadows="variance" gl={{ preserveDrawingBuffer: false }}
+    <Canvas shadows="variance" dpr={[1, dpr]} gl={{ preserveDrawingBuffer: false }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
       }} onPointerMissed={() => select(null)}>
@@ -60,7 +67,8 @@ export function Viewport() {
       <EnvironmentLayer />
       <Ground />
       <Objects />
-      <RenderEffects />
+      <QualityMonitor />
+      {effects && <SceneLazy><RenderEffects /></SceneLazy>}
     </Canvas>
   );
 }
