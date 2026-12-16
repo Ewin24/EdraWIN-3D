@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from 'zustand';
 import { undo, redo, useSceneStore } from '../state/store';
@@ -5,15 +6,17 @@ import { useUiStore } from './uiStore';
 import { ObjectsSection } from './ObjectsSection';
 import { LightingSection } from './LightingSection';
 import { ViewSection } from './ViewSection';
-import { IoSection } from './IoSection';
 import { RenderSection } from './RenderSection';
 import { EnvironmentSection } from './EnvironmentSection';
-import { WorldSection } from './WorldSection';
-import { HeadSection } from './HeadSection';
-import { CreatureSection } from './CreatureSection';
-import { ShapesSection } from './ShapesSection';
 import { OutlinerSection } from './OutlinerSection';
-import { PracticeSection } from '../practice/PracticeSection';
+import { PanelLazy } from '../scene/Lazy';
+
+const IoSection = lazy(() => import('./IoSection').then((m) => ({ default: m.IoSection })));
+const WorldSection = lazy(() => import('./WorldSection').then((m) => ({ default: m.WorldSection })));
+const HeadSection = lazy(() => import('./HeadSection').then((m) => ({ default: m.HeadSection })));
+const CreatureSection = lazy(() => import('./CreatureSection').then((m) => ({ default: m.CreatureSection })));
+const ShapesSection = lazy(() => import('./ShapesSection').then((m) => ({ default: m.ShapesSection })));
+const PracticeSection = lazy(() => import('../practice/PracticeSection').then((m) => ({ default: m.PracticeSection })));
 
 export function Panel() {
   const { t, i18n } = useTranslation();
@@ -47,16 +50,16 @@ export function Panel() {
         </div>
         <ObjectsSection />
         <OutlinerSection />
-        <ShapesSection />
-        <WorldSection />
-        <HeadSection />
-        <CreatureSection />
+        <PanelLazy><ShapesSection /></PanelLazy>
+        <PanelLazy><WorldSection /></PanelLazy>
+        <PanelLazy><HeadSection /></PanelLazy>
+        <PanelLazy><CreatureSection /></PanelLazy>
         <LightingSection />
         <ViewSection />
         <RenderSection />
         <EnvironmentSection />
-        <PracticeSection />
-        <IoSection />
+        <PanelLazy><PracticeSection /></PanelLazy>
+        <PanelLazy><IoSection /></PanelLazy>
       </aside>
     </>
   );
