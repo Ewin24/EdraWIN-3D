@@ -1,5 +1,5 @@
 {
-  "name": "sketch-playground",
+  "name": "edrawin-3d",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
