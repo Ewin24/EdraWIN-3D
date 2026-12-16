@@ -9,6 +9,7 @@ import { useUiStore } from '../ui/uiStore';
 import { Placed } from './Placed';
 import { WorldObject } from './world/WorldObject';
 import { HeadObject } from './heads/HeadObject';
+import { CreatureObject } from './creatures/CreatureObject';
 import { OrganicObject, LatheObject, CsgObject } from './shapes/ShapeObjects';
 
 function usePrimitiveGeometry(o: SceneObject) {
@@ -50,6 +51,7 @@ const BY_GENERATOR: Partial<Record<SceneObject['generator'], (p: { o: SceneObjec
   organic: OrganicObject,
   lathe: LatheObject,
   csg: CsgObject,
+  creature: CreatureObject,
 };
 
 export function Objects() {

@@ -12,7 +12,7 @@ export type PrimitiveKind =
   | 'hemisphere';
 export type SceneObject = {
   id: string;
-  generator: 'primitive' | 'composition' | 'landscape' | 'world' | 'head' | 'organic' | 'lathe' | 'csg';
+  generator: 'primitive' | 'composition' | 'landscape' | 'world' | 'head' | 'organic' | 'lathe' | 'csg' | 'creature';
   params: Record<string, number | string | boolean>;
   transform: { position: Vec3; rotation: Vec3; scale: Vec3 };
   material: { color: string; roughness: number };

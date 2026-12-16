@@ -10,6 +10,7 @@ import { RenderSection } from './RenderSection';
 import { EnvironmentSection } from './EnvironmentSection';
 import { WorldSection } from './WorldSection';
 import { HeadSection } from './HeadSection';
+import { CreatureSection } from './CreatureSection';
 import { ShapesSection } from './ShapesSection';
 import { OutlinerSection } from './OutlinerSection';
 import { PracticeSection } from '../practice/PracticeSection';
@@ -49,6 +50,7 @@ export function Panel() {
         <ShapesSection />
         <WorldSection />
         <HeadSection />
+        <CreatureSection />
         <LightingSection />
         <ViewSection />
         <RenderSection />
