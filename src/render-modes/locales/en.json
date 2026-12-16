@@ -11,5 +11,11 @@
       "highlight": "Highlight",
       "reflected": "Reflected light"
     }
+  },
+  "renderv2": {
+    "hatching": "Pencil hatching",
+    "charcoal": "Charcoal",
+    "density": "Line density",
+    "width": "Line width"
   }
 }

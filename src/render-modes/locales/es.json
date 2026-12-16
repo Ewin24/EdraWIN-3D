@@ -11,5 +11,11 @@
       "highlight": "Brillo",
       "reflected": "Luz reflejada"
     }
+  },
+  "renderv2": {
+    "hatching": "Lápiz (hatching)",
+    "charcoal": "Carboncillo",
+    "density": "Densidad de líneas",
+    "width": "Grosor de línea"
   }
 }

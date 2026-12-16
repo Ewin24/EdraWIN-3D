@@ -1,8 +1,43 @@
-{ "lightv1": {
-  "preset": "Preset", "custom": "Custom",
-  "presets": { "rembrandt": "Rembrandt", "butterfly": "Butterfly", "split": "Split", "backlight": "Backlight", "noon": "Noon", "sunset": "Sunset", "overcast": "Overcast" },
-  "extra": "Extra lights", "add": "Add light", "remove": "Remove", "type": "Type",
-  "types": { "point": "Point", "spot": "Spot", "rim": "Rim", "rimHint": "Rim lights are placed behind the subject automatically" },
-  "color": "Color", "intensity": "Intensity", "angle": "Cone angle", "penumbra": "Penumbra",
-  "sun": "Day/night cycle", "hour": "Hour", "play": "Play day cycle"
-} }
+{
+  "lightv1": {
+    "preset": "Preset",
+    "custom": "Custom",
+    "presets": {
+      "rembrandt": "Rembrandt",
+      "butterfly": "Butterfly",
+      "split": "Split",
+      "backlight": "Backlight",
+      "noon": "Noon",
+      "sunset": "Sunset",
+      "overcast": "Overcast"
+    },
+    "extra": "Extra lights",
+    "add": "Add light",
+    "remove": "Remove",
+    "type": "Type",
+    "types": {
+      "point": "Point",
+      "spot": "Spot",
+      "rim": "Rim",
+      "rimHint": "Rim lights are placed behind the subject automatically"
+    },
+    "color": "Color",
+    "intensity": "Intensity",
+    "angle": "Cone angle",
+    "penumbra": "Penumbra",
+    "sun": "Day/night cycle",
+    "hour": "Hour",
+    "play": "Play day cycle"
+  },
+  "lightv2": {
+    "hdri": "HDRI lighting",
+    "none": "—",
+    "hdriIntensity": "HDRI intensity",
+    "hdriBackground": "HDRI as background",
+    "hdris": {
+      "studio_small_09": "Studio",
+      "kloofendal_48d_partly_cloudy_puresky": "Partly cloudy sky",
+      "venice_sunset": "Venice sunset"
+    }
+  }
+}

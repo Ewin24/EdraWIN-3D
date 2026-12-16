@@ -49,3 +49,14 @@ describe('normalizeScene', () => {
     expect(s?.environment.backgroundMode).toBe('color');
   });
 });
+
+describe('v2 optional fields', () => {
+  it('normalizeScene fills hatch and hdri defaults for an old scene', () => {
+    const old = JSON.parse(JSON.stringify(defaultScene())) as { render: Record<string, unknown>; lights: Record<string, unknown> };
+    delete old.render.hatchDensity;
+    delete old.lights.hdri;
+    const s = normalizeScene(old);
+    expect(s.render.hatchDensity).toBe(4);
+    expect(s.lights.hdri).toBe('');
+  });
+});

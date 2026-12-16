@@ -8,6 +8,7 @@ import { Line } from '@react-three/drei';
 import { useSceneStore } from '../state/store';
 import type { SceneObject } from '../state/scene';
 import { composerNeeded, outlinesActive } from './modes';
+import { useUiStore } from '../ui/uiStore';
 import { primitiveHeight, primitiveRadius } from '../generators/primitives';
 
 // Screen-space edges: Sobel on linear view depth, so silhouettes and strong creases get black lines.
@@ -86,6 +87,7 @@ function Construction({ obj }: { obj: SceneObject }) {
 export function RenderEffects() {
   const render = useSceneStore((s) => s.scene.render);
   const objects = useSceneStore((s) => s.scene.objects);
+  const aoDisabled = useUiStore((s) => s.quality.aoDisabled);
   const effect = useMemo(() => new EdgeEffect(), []);
   useEffect(() => () => effect.dispose(), [effect]);
   useEffect(() => {
@@ -97,7 +99,7 @@ export function RenderEffects() {
         objects.filter((o) => o.generator === 'primitive' && !o.hidden).map((o) => <Construction key={o.id} obj={o} />)}
       {composerNeeded(render) && (
         <EffectComposer>
-          {render.ao ? <N8AO aoRadius={1} intensity={2} /> : <></>}
+          {render.ao && !aoDisabled ? <N8AO aoRadius={1} intensity={2} /> : <></>}
           {outlinesActive(render) ? <primitive object={effect} /> : <></>}
         </EffectComposer>
       )}

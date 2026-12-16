@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { MeshStandardMaterial, Uniform, type Plane } from 'three';
 import { useSceneStore } from '../state/store';
 import { effectiveSteps, materialKind } from './modes';
+import { HatchingMaterial } from './hatching';
 
 const FLAT_GREY = '#bdbdbd';
 
@@ -97,6 +98,13 @@ function PosterizedMaterial({ color, roughness, steps, wireframe, clippingPlanes
   return <primitive object={material} attach="material" color={color} roughness={roughness} wireframe={wireframe} clippingPlanes={clippingPlanes ?? null} />;
 }
 
+function HatchMaterial({ charcoal, density, width, wireframe, roughness, clippingPlanes }: Pick<MaterialProps, 'roughness' | 'clippingPlanes'> & { charcoal: boolean; density: number; width: number; wireframe: boolean }) {
+  const material = useMemo(() => new HatchingMaterial(charcoal), [charcoal]);
+  useEffect(() => () => material.dispose(), [material]);
+  useEffect(() => material.set(density, width), [material, density, width]);
+  return <primitive object={material} attach="material" color="#ffffff" roughness={roughness} wireframe={wireframe} clippingPlanes={clippingPlanes ?? null} />;
+}
+
 /** Material for any scene mesh (objects, terrain, ground), driven by scene.render. */
 export function SceneMaterial({ color, roughness, vertexColors = false, clippingPlanes }: MaterialProps) {
   const clip = clippingPlanes ?? null;
@@ -104,6 +112,10 @@ export function SceneMaterial({ color, roughness, vertexColors = false, clipping
   const kind = materialKind(render.mode, render.falseColor);
   const wf = render.wireframe;
   if (kind === 'falseColor') return <FalseColorMaterialNode wireframe={wf} roughness={roughness} clippingPlanes={clippingPlanes} />;
+  if (kind === 'hatching' || kind === 'charcoal')
+    return (
+      <HatchMaterial charcoal={kind === 'charcoal'} density={render.hatchDensity ?? 4} width={render.hatchWidth ?? 0.4} wireframe={wf} roughness={roughness} clippingPlanes={clippingPlanes} />
+    );
   if (kind === 'basic') return <meshBasicMaterial color="#ffffff" wireframe={wf} clippingPlanes={clip} />;
   if (kind === 'flat') return <meshStandardMaterial color={FLAT_GREY} wireframe={wf} roughness={roughness} clippingPlanes={clip} />;
   if (kind === 'posterized')

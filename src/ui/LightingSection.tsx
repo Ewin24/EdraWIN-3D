@@ -4,6 +4,7 @@ import { useSceneStore } from '../state/store';
 import { useUiStore } from './uiStore';
 import type { ExtraLight } from '../state/scene';
 import { LIGHT_PRESETS } from '../lighting/presets';
+import { HDRIS } from '../lighting/hdri';
 import { Check, ColorField, Select, Slider } from './controls';
 import { LightPad } from './LightPad';
 
@@ -38,7 +39,7 @@ function useDayCycle(playing: boolean) {
 
 export function LightingSection() {
   const { t } = useTranslation();
-  const { key, ambient, fill, shadows, extra, preset, sun } = useSceneStore((s) => s.scene.lights);
+  const { key, ambient, fill, shadows, extra, preset, sun, hdri = '', hdriIntensity = 1, hdriBackground = false } = useSceneStore((s) => s.scene.lights);
   const cam = useSceneStore((s) => s.scene.camera);
   const { updateLights: rawUpdate } = useSceneStore.getState();
   // Any manual change drops the preset name.
@@ -82,6 +83,18 @@ export function LightingSection() {
       <Slider label={t('light.kelvin')} value={key.kelvin} min={2000} max={10000} step={100} onChange={(kelvin) => updateKeyLight({ kelvin })} />
       <Slider label={t('light.ambient')} value={ambient} min={0} max={2} step={0.05} onChange={(v) => updateLights({ ambient: v })} />
       <Slider label={t('light.fill')} value={fill} min={0} max={2} step={0.05} onChange={(v) => updateLights({ fill: v })} />
+      <Select
+        label={t('lightv2.hdri')}
+        value={hdri}
+        options={[{ value: '', label: t('lightv2.none') }, ...HDRIS.map((h) => ({ value: h, label: t(`lightv2.hdris.${h}`) }))]}
+        onChange={(v) => updateLights({ hdri: v })}
+      />
+      {hdri && (
+        <>
+          <Slider label={t('lightv2.hdriIntensity')} value={hdriIntensity} min={0} max={3} step={0.05} onChange={(v) => updateLights({ hdriIntensity: v })} />
+          <Check label={t('lightv2.hdriBackground')} checked={hdriBackground} onChange={(v) => updateLights({ hdriBackground: v })} />
+        </>
+      )}
       <Check label={t('light.shadows')} checked={shadows.enabled} onChange={(enabled) => updateLights({ shadows: { ...shadows, enabled } })} />
       <Slider label={t('light.softness')} value={shadows.softness} min={0} max={1} step={0.05} onChange={(softness) => updateLights({ shadows: { ...shadows, softness } })} />
       <Select

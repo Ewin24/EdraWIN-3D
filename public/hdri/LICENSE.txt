@@ -1,0 +1,7 @@
+HDRI environment maps in this folder are released under CC0 (public domain) by Poly Haven (https://polyhaven.com).
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+studio_small_09_1k.hdr                          https://polyhaven.com/a/studio_small_09
+kloofendal_48d_partly_cloudy_puresky_1k.hdr     https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+venice_sunset_1k.hdr                            https://polyhaven.com/a/venice_sunset
+Downloaded from https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/<name>_1k.hdr

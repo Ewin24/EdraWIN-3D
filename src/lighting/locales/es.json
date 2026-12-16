@@ -1,8 +1,43 @@
-{ "lightv1": {
-  "preset": "Preset", "custom": "Personalizado",
-  "presets": { "rembrandt": "Rembrandt", "butterfly": "Mariposa", "split": "Dividida", "backlight": "Contraluz", "noon": "Mediodía", "sunset": "Atardecer", "overcast": "Nublado" },
-  "extra": "Luces adicionales", "add": "Añadir luz", "remove": "Quitar", "type": "Tipo",
-  "types": { "point": "Puntual", "spot": "Foco", "rim": "Contra", "rimHint": "La luz de contra se coloca detrás del sujeto automáticamente" },
-  "color": "Color", "intensity": "Intensidad", "angle": "Ángulo del cono", "penumbra": "Penumbra",
-  "sun": "Ciclo día/noche", "hour": "Hora", "play": "Reproducir ciclo del día"
-} }
+{
+  "lightv1": {
+    "preset": "Preset",
+    "custom": "Personalizado",
+    "presets": {
+      "rembrandt": "Rembrandt",
+      "butterfly": "Mariposa",
+      "split": "Dividida",
+      "backlight": "Contraluz",
+      "noon": "Mediodía",
+      "sunset": "Atardecer",
+      "overcast": "Nublado"
+    },
+    "extra": "Luces adicionales",
+    "add": "Añadir luz",
+    "remove": "Quitar",
+    "type": "Tipo",
+    "types": {
+      "point": "Puntual",
+      "spot": "Foco",
+      "rim": "Contra",
+      "rimHint": "La luz de contra se coloca detrás del sujeto automáticamente"
+    },
+    "color": "Color",
+    "intensity": "Intensidad",
+    "angle": "Ángulo del cono",
+    "penumbra": "Penumbra",
+    "sun": "Ciclo día/noche",
+    "hour": "Hora",
+    "play": "Reproducir ciclo del día"
+  },
+  "lightv2": {
+    "hdri": "Iluminación HDRI",
+    "none": "—",
+    "hdriIntensity": "Intensidad HDRI",
+    "hdriBackground": "HDRI como fondo",
+    "hdris": {
+      "studio_small_09": "Estudio",
+      "kloofendal_48d_partly_cloudy_puresky": "Cielo parcialmente nublado",
+      "venice_sunset": "Atardecer en Venecia"
+    }
+  }
+}
