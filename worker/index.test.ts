@@ -42,4 +42,16 @@ describe('worker', () => {
     const r = await call('/api/daily');
     expect(await r.json()).toEqual(dailyChallenge(new Date()));
   });
+  it('maps KV failures (e.g. daily quota exhausted) to 503 JSON', async () => {
+    const boom = async () => {
+      throw new Error('KV put() limit exceeded for the day.');
+    };
+    const env: Env = { SCENES: { get: boom, put: boom } };
+    const p = await post(JSON.stringify(defaultScene()), env);
+    expect(p.status).toBe(503);
+    expect(await p.json()).toEqual({ error: 'kv_unavailable' });
+    const g = await call('/api/scenes/abcdefgh', undefined, env);
+    expect(g.status).toBe(503);
+    expect(g.headers.get('x-content-type-options')).toBe('nosniff');
+  });
 });
