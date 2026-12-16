@@ -49,5 +49,6 @@ export default defineConfig({
     }),
   ],
   build: { outDir: 'dist/client' },
-  test: { environment: 'node' },
+  // Playwright specs in tests/e2e run with `npm run e2e`, not Vitest.
+  test: { environment: 'node', exclude: ['**/node_modules/**', 'tests/e2e/**'] },
 });
