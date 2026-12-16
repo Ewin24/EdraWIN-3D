@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
 import type { SceneObject } from '../state/scene';
-import { HEAD_PARAM_SPECS, defaultHeadParams, headParamsFrom, randomHeadParams } from '../generators/heads/head';
+import { EXPRESSIONS, HEAD_PARAM_SPECS, defaultHeadParams, headParamsFrom, randomHeadParams } from '../generators/heads/head';
 import { Check, Slider } from './controls';
 
 const newHead = (params: Record<string, number | boolean>): SceneObject => ({
@@ -20,7 +20,7 @@ export function HeadSection() {
   const patch = (v: Record<string, number | boolean>) => head && updateObject(head.id, { params: { ...head.params, ...v } });
   const random = () => {
     const r = randomHeadParams(crypto.getRandomValues(new Uint32Array(1))[0]);
-    if (p && head) return patch({ ...r, detail: p.detail, faceted: p.faceted, guides: p.guides });
+    if (p && head) return patch({ ...r, detail: p.detail, faceted: p.faceted, guides: p.guides, neck: p.neck, torso: p.torso });
     const o = newHead({ ...r });
     addObject(o);
     select(o.id);
@@ -41,7 +41,22 @@ export function HeadSection() {
         <>
           <Check label={t('head.faceted')} checked={p.faceted} onChange={(faceted) => patch({ faceted })} />
           <Check label={t('head.guides')} checked={p.guides} onChange={(guides) => patch({ guides })} />
-          {(Object.keys(HEAD_PARAM_SPECS) as (keyof typeof HEAD_PARAM_SPECS)[]).map((k) => (
+          <Check label={t('head.neck')} checked={p.neck} onChange={(neck) => patch({ neck })} />
+          <Check label={t('head.torso')} checked={p.torso} onChange={(torso) => patch({ torso })} />
+          {(Object.keys(HEAD_PARAM_SPECS) as (keyof typeof HEAD_PARAM_SPECS)[])
+            .filter((k) => !(EXPRESSIONS as readonly string[]).includes(k))
+            .map((k) => (
+              <Slider key={k} label={t(`head.${k}`)} value={p[k]} {...HEAD_PARAM_SPECS[k]} onChange={(v) => patch({ [k]: v })} />
+            ))}
+          <strong>{t('head.expressions')}</strong>
+          <div>
+            {[{ id: 'neutral' }, ...EXPRESSIONS.map((id) => ({ id, [id]: 1 }))].map(({ id, ...w }) => (
+              <button key={id} onClick={() => patch({ smile: 0, anger: 0, surprise: 0, ...w })}>
+                {t(`head.${id}`)}
+              </button>
+            ))}
+          </div>
+          {EXPRESSIONS.map((k) => (
             <Slider key={k} label={t(`head.${k}`)} value={p[k]} {...HEAD_PARAM_SPECS[k]} onChange={(v) => patch({ [k]: v })} />
           ))}
         </>

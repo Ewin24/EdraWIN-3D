@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
   HEAD_PARAM_SPECS,
+  buildBustGeometry,
   buildHeadGeometry,
+  headLift,
   defaultHeadParams,
   loomisGuides,
   randomHeadParams,
@@ -28,7 +30,7 @@ describe('randomHeadParams', () => {
 });
 
 const pos = (p: HeadParams) => buildHeadGeometry(p).getAttribute('position');
-const bbox = (g: THREE.BufferGeometry) => (g.computeBoundingBox(), g.boundingBox!);
+const bbox = (g: THREE.BufferGeometry) => new THREE.Box3().setFromBufferAttribute(g.getAttribute('position') as THREE.BufferAttribute); // base pose only (geometry.boundingBox would include morph targets)
 
 describe('buildHeadGeometry', () => {
   it('is finite, sits on the ground and is ~2 tall', () => {
@@ -70,6 +72,67 @@ describe('loomisGuides', () => {
     for (const line of Object.values(g)) {
       expect(line.length).toBeGreaterThan(2);
       expect(line.flat().every(Number.isFinite)).toBe(true);
+    }
+  });
+});
+
+describe('RF-34 blend shapes', () => {
+  const targets = (g: THREE.BufferGeometry) => g.morphAttributes.position as THREE.BufferAttribute[];
+  it('has smile/anger/surprise targets matching the vertex count (smooth and faceted)', () => {
+    for (const faceted of [false, true]) {
+      const g = buildHeadGeometry({ ...defaultHeadParams(), faceted });
+      expect(targets(g)).toHaveLength(3);
+      for (const t of targets(g)) {
+        expect(t.count).toBe(g.getAttribute('position').count);
+        expect([...t.array].every(Number.isFinite)).toBe(true);
+      }
+    }
+  });
+  it('smile lifts the mouth corners on average', () => {
+    const g = buildHeadGeometry(defaultHeadParams());
+    const a = g.getAttribute('position');
+    let sum = 0, n = 0;
+    for (let i = 0; i < a.count; i++) {
+      if (a.getZ(i) > 0.5 && Math.abs(a.getX(i)) > 0.1 && Math.abs(a.getX(i)) < 0.35 && a.getY(i) > 0.3 && a.getY(i) < 0.45) {
+        sum += targets(g)[0].getY(i);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(0);
+    expect(sum / n).toBeGreaterThan(0.01);
+  });
+  it('surprise drops the lowest midline vertices (jaw opens)', () => {
+    const g = buildHeadGeometry(defaultHeadParams());
+    const a = g.getAttribute('position');
+    let sum = 0, n = 0;
+    for (let i = 0; i < a.count; i++) {
+      if (a.getY(i) < 0.3 && Math.abs(a.getX(i)) < 0.1) { sum += targets(g)[2].getY(i); n++; }
+    }
+    expect(n).toBeGreaterThan(0);
+    expect(sum / n).toBeLessThan(-0.05);
+  });
+  it('expression params do not change the base positions', () => {
+    const a = pos(defaultHeadParams());
+    const b = pos({ ...defaultHeadParams(), smile: 1, anger: 1, surprise: 1 });
+    expect([...b.array]).toEqual([...a.array]);
+  });
+});
+
+describe('RF-35 neck and torso', () => {
+  it('is null without neck/torso', () => {
+    expect(buildBustGeometry(defaultHeadParams())).toBeNull();
+  });
+  it('is finite, grounded and the head is lifted by its height', () => {
+    for (const flags of [{ torso: true }, { neck: true }, { neck: true, torso: true }]) {
+      const p = { ...defaultHeadParams(), ...flags };
+      const bust = bbox(buildBustGeometry(p)!);
+      expect(Number.isFinite(bust.min.y + bust.max.x + bust.max.z)).toBe(true);
+      expect(Math.abs(bust.min.y)).toBeLessThan(1e-6);
+      const a = pos(p);
+      let minY = Infinity;
+      for (let i = 0; i < a.count; i++) minY = Math.min(minY, a.getY(i));
+      expect(minY).toBeCloseTo(headLift(p), 5);
+      expect(headLift(p)).toBeGreaterThan(0);
     }
   });
 });
