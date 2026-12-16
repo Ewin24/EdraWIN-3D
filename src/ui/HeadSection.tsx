@@ -1,4 +1,51 @@
-// Contract stub: owned by another task, which replaces the body and keeps the export.
+import { useTranslation } from 'react-i18next';
+import { useSceneStore } from '../state/store';
+import type { SceneObject } from '../state/scene';
+import { HEAD_PARAM_SPECS, defaultHeadParams, headParamsFrom, randomHeadParams } from '../generators/heads/head';
+import { Check, Slider } from './controls';
+
+const newHead = (params: Record<string, number | boolean>): SceneObject => ({
+  id: crypto.randomUUID(),
+  generator: 'head',
+  params,
+  transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+  material: { color: '#d9b8a0', roughness: 0.7 },
+});
+
 export function HeadSection() {
-  return null;
+  const { t } = useTranslation();
+  const { addObject, updateObject, select } = useSceneStore.getState();
+  const head = useSceneStore((s) => s.scene.objects.find((o) => o.id === s.selectedId && o.generator === 'head'));
+  const p = head && headParamsFrom(head.params);
+  const patch = (v: Record<string, number | boolean>) => head && updateObject(head.id, { params: { ...head.params, ...v } });
+  const random = () => {
+    const r = randomHeadParams(crypto.getRandomValues(new Uint32Array(1))[0]);
+    if (p && head) return patch({ ...r, detail: p.detail, faceted: p.faceted, guides: p.guides });
+    const o = newHead({ ...r });
+    addObject(o);
+    select(o.id);
+  };
+  return (
+    <div>
+      <button
+        onClick={() => {
+          const o = newHead({ ...defaultHeadParams() });
+          addObject(o);
+          select(o.id);
+        }}
+      >
+        {t('head.add')}
+      </button>{' '}
+      <button onClick={random}>{t('head.random')}</button>
+      {p && (
+        <>
+          <Check label={t('head.faceted')} checked={p.faceted} onChange={(faceted) => patch({ faceted })} />
+          <Check label={t('head.guides')} checked={p.guides} onChange={(guides) => patch({ guides })} />
+          {(Object.keys(HEAD_PARAM_SPECS) as (keyof typeof HEAD_PARAM_SPECS)[]).map((k) => (
+            <Slider key={k} label={t(`head.${k}`)} value={p[k]} {...HEAD_PARAM_SPECS[k]} onChange={(v) => patch({ [k]: v })} />
+          ))}
+        </>
+      )}
+    </div>
+  );
 }
