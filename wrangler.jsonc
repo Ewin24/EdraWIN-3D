@@ -7,4 +7,8 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   }
+  // Short links (RF-103): create the namespace once with
+  //   npx wrangler kv namespace create SCENES
+  // then paste the returned id below and uncomment (without it the API answers 503 kv_unavailable):
+  // ,"kv_namespaces": [{ "binding": "SCENES", "id": "<namespace id>" }]
 }

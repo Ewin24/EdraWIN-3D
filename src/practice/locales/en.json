@@ -1,0 +1,12 @@
+{
+  "practice": {
+    "title": "Practice", "duration": "Duration", "change": "Change", "mute": "Mute beep",
+    "start": "Start", "pause": "Pause", "resume": "Resume", "stop": "Stop", "daily": "Daily challenge",
+    "kind": { "subject": "Subject", "angle": "Angle", "light": "Light" }
+  },
+  "share": {
+    "exportJson": "Export JSON", "importJson": "Import JSON", "exportGlb": "Export GLB",
+    "importFailed": "That file is not a valid scene.",
+    "shortFailed": "Short link unavailable; copied the long URL instead."
+  }
+}

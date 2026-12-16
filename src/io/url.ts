@@ -10,12 +10,9 @@ export const encodeScene = (scene: Scene): string =>
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
-// Trust boundary: input comes from a URL anyone can craft. Never throws.
-export function decodeScene(s: string): Scene | null {
+/** Trust boundary: shape check shared by URLs, imports and the Worker. Never throws. */
+export function validateSceneJson(o: unknown): Scene | null {
   try {
-    const json = LZString.decompressFromEncodedURIComponent(s);
-    if (!json) return null;
-    const o: unknown = JSON.parse(json);
     if (!isObj(o) || o.version !== SCENE_VERSION) return null;
     const ok =
       Array.isArray(o.objects) &&
@@ -27,12 +24,27 @@ export function decodeScene(s: string): Scene | null {
   }
 }
 
+export function decodeScene(s: string): Scene | null {
+  try {
+    const json = LZString.decompressFromEncodedURIComponent(s);
+    return json ? validateSceneJson(JSON.parse(json)) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const sceneToHash = (scene: Scene): string => PREFIX + encodeScene(scene);
 
 export const sceneFromLocation = (loc: { hash: string }): Scene | null =>
   loc.hash.startsWith(PREFIX) ? decodeScene(loc.hash.slice(PREFIX.length)) : null;
 
-export const shareUrl = (scene: Scene, base = location.origin + location.pathname): string =>
+// Worker typechecks this file without DOM lib, so reach `location` through globalThis.
+const pageBase = (): string => {
+  const l = (globalThis as unknown as { location: { origin: string; pathname: string } }).location;
+  return l.origin + l.pathname;
+};
+
+export const shareUrl = (scene: Scene, base = pageBase()): string =>
   base + sceneToHash(scene);
 
 export const isTooLongForUrl = (encoded: string): boolean => encoded.length > URL_SOFT_LIMIT;

@@ -6,6 +6,9 @@ import { encodeScene, isTooLongForUrl, shareUrl } from '../io/url';
 import { deleteScene, listScenes, saveScene, type SavedScene } from '../io/storage';
 import { gridDims } from '../drawing-aids/grid';
 import { capture, liveScene } from '../scene/capture';
+import { createShortLink } from '../io/shortLink';
+import { exportSceneJson, importSceneJson } from '../io/json';
+import { exportGlb } from '../io/gltf';
 import { Check, Select } from './controls';
 
 function ExportShare() {
@@ -14,6 +17,7 @@ function ExportShare() {
   const [withGrid, setWithGrid] = useState(false);
   const [tooLong, setTooLong] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [importFailed, setImportFailed] = useState(false);
   const exportIt = () => {
     const { gl, scene, camera } = capture;
     if (!gl || !scene || !camera) return;
@@ -22,8 +26,17 @@ function ExportShare() {
   };
   const copy = async () => {
     const s = liveScene();
-    setTooLong(isTooLongForUrl(encodeScene(s)));
-    const url = shareUrl(s);
+    const long = isTooLongForUrl(encodeScene(s));
+    let url = shareUrl(s);
+    let failed = false;
+    if (long) {
+      try {
+        url = `${location.origin}${location.pathname}?s=${await createShortLink(s)}`;
+      } catch {
+        failed = true; // quota exhausted / no KV: offer the long URL
+      }
+    }
+    setTooLong(failed);
     history.replaceState(null, '', url);
     await navigator.clipboard.writeText(url);
     setCopied(true);
@@ -40,7 +53,28 @@ function ExportShare() {
       <button type="button" onClick={exportIt}>{t('io.exportPng')}</button>
       <button type="button" onClick={() => void copy()}>{t('io.copyLink')}</button>
       {copied && <p role="status">{t('io.copied')}</p>}
-      {tooLong && <p role="alert" className="warn">{t('io.tooLong')}</p>}
+      {tooLong && <p role="alert" className="warn">{t('io.tooLong')} {t('share.shortFailed')}</p>}
+      <button type="button" onClick={() => exportSceneJson(liveScene())}>{t('share.exportJson')}</button>
+      <label className="field">
+        {t('share.importJson')}
+        <input
+          type="file"
+          accept="application/json,.json"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            void importSceneJson(f).then((sc) => {
+              if (!sc) return setImportFailed(true);
+              setImportFailed(false);
+              useSceneStore.getState().setScene(sc);
+              useSceneStore.getState().select(null);
+            });
+          }}
+        />
+      </label>
+      {importFailed && <p role="alert" className="warn">{t('share.importFailed')}</p>}
+      <button type="button" onClick={() => capture.scene && void exportGlb(capture.scene)}>{t('share.exportGlb')}</button>
     </>
   );
 }
