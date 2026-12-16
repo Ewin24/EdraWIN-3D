@@ -36,6 +36,7 @@ const KEYS = { w: 'translate', e: 'rotate', r: 'scale' } as const;
 
 export function Viewport() {
   const background = useSceneStore((s) => s.scene.environment.background);
+  const colorMode = useSceneStore((s) => s.scene.environment.backgroundMode === 'color');
   const select = useSceneStore((s) => s.select);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -52,7 +53,7 @@ export function Viewport() {
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
       }} onPointerMissed={() => select(null)}>
-      <color attach="background" args={[background]} />
+      {colorMode && <color attach="background" args={[background]} />}
       <CaptureRef />
       <CameraRig />
       <Lights />
