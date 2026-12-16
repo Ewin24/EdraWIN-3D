@@ -1,5 +1,70 @@
 {
   "app": { "title": "Sketch Playground 3D" },
   "random": "Aleatorio",
-  "seed": "Semilla"
+  "seed": "Semilla",
+  "undo": "Deshacer",
+  "redo": "Rehacer",
+  "language": "Idioma",
+  "panel": { "hide": "Ocultar panel", "show": "Mostrar panel", "label": "Controles" },
+  "section": {
+    "generate": "Objetos y semilla",
+    "landscape": "Paisaje",
+    "selected": "Objeto seleccionado",
+    "light": "Iluminación",
+    "camera": "Cámara",
+    "render": "Modo de render",
+    "environment": "Entorno",
+    "aids": "Ayudas de dibujo",
+    "export": "Exportar y compartir",
+    "saved": "Escenas guardadas"
+  },
+  "object": {
+    "kind": "Forma",
+    "add": "Añadir primitiva",
+    "delete": "Eliminar selección",
+    "none": "Haz clic en un objeto para seleccionarlo.",
+    "color": "Color",
+    "roughness": "Rugosidad"
+  },
+  "kind": {
+    "sphere": "Esfera", "cube": "Cubo", "cylinder": "Cilindro", "cone": "Cono", "torus": "Toroide",
+    "pyramid": "Pirámide", "prism": "Prisma", "capsule": "Cápsula", "plane": "Plano", "hemisphere": "Semiesfera"
+  },
+  "param": {
+    "radius": "Radio", "height": "Altura", "segments": "Segmentos", "width": "Ancho",
+    "depth": "Profundidad", "bevel": "Biselado", "tube": "Tubo", "sides": "Lados"
+  },
+  "gizmo": { "label": "Modo de transformación", "translate": "Mover (W)", "rotate": "Rotar (E)", "scale": "Escalar (R)" },
+  "landscape": {
+    "preset": "Preset", "height": "Altura", "scale": "Escala", "octaves": "Octavas", "erosion": "Erosión",
+    "resolution": "Resolución", "generate": "Generar paisaje", "busy": "Generando paisaje..."
+  },
+  "preset": { "mountains": "Montañas", "hills": "Colinas", "canyon": "Cañón", "island": "Isla", "dunes": "Dunas" },
+  "light": {
+    "pad": "Selector de dirección de luz: arrastra para fijar azimut y elevación",
+    "place": "Colocar reflejo",
+    "placeHint": "Haz clic en un objeto (o Alt+clic) para orientar la luz y que el reflejo caiga ahí.",
+    "azimuth": "Azimut (°)", "elevation": "Elevación (°)", "intensity": "Intensidad", "kelvin": "Temperatura (K)",
+    "ambient": "Ambiental", "fill": "Relleno", "shadows": "Sombras", "softness": "Suavidad de sombra", "mapSize": "Resolución de sombra"
+  },
+  "camera": {
+    "type": "Proyección", "perspective": "Perspectiva", "orthographic": "Ortográfica",
+    "focal": "Distancia focal (mm)", "views": "Vistas rápidas"
+  },
+  "view": {
+    "front": "Frontal", "side": "Lateral", "top": "Superior", "threeQuarter": "Tres cuartos", "low": "Contrapicado", "high": "Picado"
+  },
+  "render": {
+    "mode": "Modo", "pbr": "Realista (PBR)", "flat": "Gris plano", "values": "Valores tonales", "notan": "Notan", "lines": "Líneas",
+    "steps": "Niveles de valor", "outlines": "Contornos", "outlineWidth": "Grosor del contorno"
+  },
+  "env": { "ground": "Mostrar suelo", "groundColor": "Color del suelo", "groundRoughness": "Rugosidad del suelo", "background": "Fondo" },
+  "aids": {
+    "grid": "Cuadrícula", "none": "Ninguna", "3x3": "3×3", "4x4": "4×4", "custom": "Personalizada", "cols": "Columnas", "rows": "Filas"
+  },
+  "io": {
+    "maxSide": "Lado máximo", "withGrid": "Incluir cuadrícula", "exportPng": "Exportar PNG", "copyLink": "Copiar enlace",
+    "copied": "Enlace copiado.", "tooLong": "El enlace es muy largo y puede no funcionar en todas partes.",
+    "name": "Nombre", "save": "Guardar", "load": "Cargar", "delete": "Eliminar"
+  }
 }

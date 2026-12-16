@@ -1,0 +1,60 @@
+import { useEffect } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import type { OrbitControls } from 'three-stdlib';
+import { useSceneStore } from '../state/store';
+import { SceneMaterial, RenderEffects } from '../render-modes';
+import { Lights } from '../lighting/Lights';
+import { useUiStore } from '../ui/uiStore';
+import { CameraRig } from './camera/CameraRig';
+import { Objects } from './Objects';
+import { capture } from './capture';
+
+function CaptureRef() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as OrbitControls | null;
+  useEffect(() => {
+    Object.assign(capture, { gl, scene, camera, controls });
+  }, [gl, scene, camera, controls]);
+  return null;
+}
+
+function Ground() {
+  const env = useSceneStore((s) => s.scene.environment);
+  if (!env.ground) return null;
+  return (
+    <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow>
+      <planeGeometry args={[200, 200]} />
+      <SceneMaterial color={env.groundColor} roughness={env.groundRoughness} />
+    </mesh>
+  );
+}
+
+const KEYS = { w: 'translate', e: 'rotate', r: 'scale' } as const;
+
+export function Viewport() {
+  const background = useSceneStore((s) => s.scene.environment.background);
+  const select = useSceneStore((s) => s.select);
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if ((ev.target as HTMLElement | null)?.closest?.('input,textarea,select')) return;
+      const mode = KEYS[ev.key.toLowerCase() as keyof typeof KEYS];
+      if (mode) useUiStore.getState().set({ transformMode: mode });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  return (
+    <Canvas shadows="variance" gl={{ preserveDrawingBuffer: false }} onPointerMissed={() => select(null)}>
+      <color attach="background" args={[background]} />
+      <CaptureRef />
+      <CameraRig />
+      <Lights />
+      <Ground />
+      <Objects />
+      <RenderEffects />
+    </Canvas>
+  );
+}

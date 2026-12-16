@@ -1,5 +1,70 @@
 {
   "app": { "title": "Sketch Playground 3D" },
   "random": "Random",
-  "seed": "Seed"
+  "seed": "Seed",
+  "undo": "Undo",
+  "redo": "Redo",
+  "language": "Language",
+  "panel": { "hide": "Hide panel", "show": "Show panel", "label": "Controls" },
+  "section": {
+    "generate": "Objects and seed",
+    "landscape": "Landscape",
+    "selected": "Selected object",
+    "light": "Lighting",
+    "camera": "Camera",
+    "render": "Render mode",
+    "environment": "Environment",
+    "aids": "Drawing aids",
+    "export": "Export and share",
+    "saved": "Saved scenes"
+  },
+  "object": {
+    "kind": "Shape",
+    "add": "Add primitive",
+    "delete": "Delete selected",
+    "none": "Click an object to select it.",
+    "color": "Color",
+    "roughness": "Roughness"
+  },
+  "kind": {
+    "sphere": "Sphere", "cube": "Cube", "cylinder": "Cylinder", "cone": "Cone", "torus": "Torus",
+    "pyramid": "Pyramid", "prism": "Prism", "capsule": "Capsule", "plane": "Plane", "hemisphere": "Hemisphere"
+  },
+  "param": {
+    "radius": "Radius", "height": "Height", "segments": "Segments", "width": "Width",
+    "depth": "Depth", "bevel": "Bevel", "tube": "Tube", "sides": "Sides"
+  },
+  "gizmo": { "label": "Transform mode", "translate": "Move (W)", "rotate": "Rotate (E)", "scale": "Scale (R)" },
+  "landscape": {
+    "preset": "Preset", "height": "Height", "scale": "Scale", "octaves": "Octaves", "erosion": "Erosion",
+    "resolution": "Resolution", "generate": "Generate landscape", "busy": "Generating landscape..."
+  },
+  "preset": { "mountains": "Mountains", "hills": "Hills", "canyon": "Canyon", "island": "Island", "dunes": "Dunes" },
+  "light": {
+    "pad": "Light direction pad: drag to set azimuth and elevation",
+    "place": "Place highlight",
+    "placeHint": "Click an object (or Alt+click) to aim the light so the highlight lands there.",
+    "azimuth": "Azimuth (°)", "elevation": "Elevation (°)", "intensity": "Intensity", "kelvin": "Temperature (K)",
+    "ambient": "Ambient", "fill": "Fill", "shadows": "Shadows", "softness": "Shadow softness", "mapSize": "Shadow resolution"
+  },
+  "camera": {
+    "type": "Projection", "perspective": "Perspective", "orthographic": "Orthographic",
+    "focal": "Focal length (mm)", "views": "Quick views"
+  },
+  "view": {
+    "front": "Front", "side": "Side", "top": "Top", "threeQuarter": "Three-quarter", "low": "Low angle", "high": "High angle"
+  },
+  "render": {
+    "mode": "Mode", "pbr": "Realistic (PBR)", "flat": "Flat grey", "values": "Tonal values", "notan": "Notan", "lines": "Lines",
+    "steps": "Value levels", "outlines": "Outlines", "outlineWidth": "Outline width"
+  },
+  "env": { "ground": "Show ground", "groundColor": "Ground color", "groundRoughness": "Ground roughness", "background": "Background" },
+  "aids": {
+    "grid": "Grid", "none": "None", "3x3": "3×3", "4x4": "4×4", "custom": "Custom", "cols": "Columns", "rows": "Rows"
+  },
+  "io": {
+    "maxSide": "Max side", "withGrid": "Include grid", "exportPng": "Export PNG", "copyLink": "Copy link",
+    "copied": "Link copied.", "tooLong": "The link is very long and may not work everywhere.",
+    "name": "Name", "save": "Save", "load": "Load", "delete": "Delete"
+  }
 }

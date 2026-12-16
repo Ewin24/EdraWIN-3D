@@ -1,19 +1,28 @@
-import { Canvas } from '@react-three/fiber';
+import { useEffect } from 'react';
 import { useSceneStore } from './state/store';
+import { sceneFromLocation } from './io/url';
+import { useUndoShortcuts } from './app/useUndoShortcuts';
+import { Viewport } from './scene/Viewport';
+import { GridOverlay } from './drawing-aids/GridOverlay';
+import { Panel } from './ui/Panel';
 
-// Placeholder viewport: another task replaces this.
 export default function App() {
-  const objects = useSceneStore((s) => s.scene.objects);
+  useUndoShortcuts();
+  useEffect(() => {
+    // Shared link: load it and make it the undo baseline.
+    const shared = sceneFromLocation(location);
+    if (shared) {
+      useSceneStore.getState().setScene(shared);
+      useSceneStore.temporal.getState().clear();
+    }
+  }, []);
   return (
-    <Canvas camera={{ position: [4, 3, 6], fov: 50 }}>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[3, 5, 2]} />
-      {objects.map((o) => (
-        <mesh key={o.id} position={o.transform.position} scale={o.transform.scale}>
-          <sphereGeometry />
-          <meshStandardMaterial color={o.material.color} />
-        </mesh>
-      ))}
-    </Canvas>
+    <>
+      <div className="viewport">
+        <Viewport />
+        <GridOverlay />
+      </div>
+      <Panel />
+    </>
   );
 }

@@ -66,7 +66,7 @@ export function defaultScene(): Scene {
         id: 'sphere-1',
         generator: 'primitive',
         params: { kind: 'sphere', radius: 1, segments: 32 },
-        transform: { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
         material: { color: '#c8c8c8', roughness: 0.6 },
       },
     ],
