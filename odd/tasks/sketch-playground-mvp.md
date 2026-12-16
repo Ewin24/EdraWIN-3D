@@ -41,13 +41,14 @@ Assumptions (not user-stated): native HTML controls with ARIA labels and plain C
 | ID | Specs | Route | Status | Commit |
 | --- | --- | --- | --- | --- |
 | T1 Scaffold + Scene types + store with undo | S4, S8, S24, S27 | delegated (sonnet, user request) | done (test/build/lint green) | b30663e |
-| T2 Generators: PRNG, primitives, composition, terrain + worker + tests | S5, S6, S7, S8, S9, S10, S25, S26 | delegated (sonnet), parallel with T3 | pending | |
+| T2 Generators: PRNG, primitives, composition, terrain + worker + tests | S5, S6, S7, S8, S9, S10, S25, S26 | delegated (sonnet), parallel with T3 | done (23 tests green; worker untested in node) | ba9f094 |
 | T3 IO: URL codec, IndexedDB, PNG export + tests | S21, S22, S23 | delegated (sonnet), parallel with T2 | done (9 tests green; exportPng untested, needs WebGL) | df252ff |
-| T4 Viewport, lighting, camera, panel UI integration | S1–S3, S6, S11–S16, S20 | delegated (sonnet) | pending | |
-| T5 Render modes (PBR, flat grey, values/notan, outlines) | S17–S19 | delegated (sonnet) | pending | |
+| T4 Viewport, lighting, camera, panel UI integration | S1–S3, S6, S11–S16, S20 | delegated (sonnet) | done (51 tests, build green; viewport not seen in browser) | a8d0a16 |
+| T5 Render modes (PBR, flat grey, values/notan, outlines) | S17–S19 | delegated (sonnet), parallel with T4 | done (5 tests green; shaders not seen in browser; edges depth-only) | 8636fcc |
 
 ## Log
 
 - L1 (2026-12-16, user): "el requerimiento de lo que debemos construir está en @"Sketch Playground 3D — Documento de requerimientos.md" . recuerda orquestar con gentle y utilizar subagentes de menor costo para aplicar cambios"
 - L2 Decision: scope = MVP first (roadmap order); R3F stack as recommended. Writers delegated to Sonnet per user request.
 - L3 T1 done: @cloudflare/vite-plugin v2 requires cloudflare.config.ts and broke the build; dropped, plain Vite with outDir dist/client. zundo equality on `scene` keeps select() out of history. T2+T3 launched in parallel.
+- L4 T2–T5 done and committed. Full suite 51/51, build green. Pending: manual browser check of WebGL (gizmos, shadows VSM, light pad, posterize, edge threshold, PNG export, terrain worker); bundle ~1.2 MB vs RNF-01 400 KB gzip target not measured; decodeScene validates only top-level shape. Next: browser smoke test, then v1.
