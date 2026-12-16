@@ -21,16 +21,18 @@ Assumptions: RF-13 uses three clipping planes (plane cuts) and overlapping solid
 | --- | --- | --- | --- | --- |
 | T0 main branch + CI deploy workflow | S8 | inline | done | bdbf90c |
 | T1 Scene contract v1 fields + normalizeScene + mount stubs | all | inline | done | 8b2c09a |
-| W1 Minecraft-style world + environment (fog, sky, water) | S1 | delegated sonnet, parallel | pending | |
-| W2 Heads | S2 | delegated sonnet, parallel | pending | |
-| W3 Lighting v1 | S3 | delegated sonnet, parallel | pending | |
-| W4 Render v1 | S4 | delegated sonnet, parallel | pending | |
-| W5 Camera + aids v1 | S5 | delegated sonnet, parallel | pending | |
-| W6 Objects v1 | S6 | delegated sonnet, parallel | pending | |
-| W7 Practice + sharing | S7 | delegated sonnet, parallel | pending | |
+| W1 Minecraft-style world + environment (fog, sky, water) | S1 | delegated sonnet, parallel | done (9 tests) | 9bee7b6 |
+| W2 Heads | S2 | delegated sonnet, parallel | done (7 tests) | 97e2a58 |
+| W3 Lighting v1 | S3 | delegated sonnet, parallel | done (14 tests; day-cycle undo fixed inline) | 922b5e1 |
+| W4 Render v1 | S4 | delegated sonnet, parallel | done (7 tests) | 6c5c306 |
+| W5 Camera + aids v1 | S5 | delegated sonnet, parallel | done (13 tests) | e6db3e5 |
+| W6 Objects v1 | S6 | delegated sonnet, parallel | done (9 tests) | 237b6d5 |
+| W7 Practice + sharing | S7 | delegated sonnet, parallel | done (21 tests; verifier: no blocker, KV-failure fix) | 3b12a04, 6307241 |
 
 ## Log
 
 - L1 (2026-12-16, user): "ya funciona, deja creada la rama principal para que quede el despliegue automatico en github, luego avanza en la generacion de paisajes de forma aleatoria, como lo haria minecraft, por ejemplo y continua con el desarrollo de las demas caracteristicas"
 - L2 main created from feat/mvp and set as GitHub default branch. `.github/workflows/ci.yml`: lint/test/build on PR and push; deploy with `wrangler deploy` on push to main, skipped with a warning while secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are missing (none set yet).
 - L3 Parallel writers own disjoint surfaces; shared files (scene.ts, Panel, Viewport, Objects dispatch, App, i18n glob) were prepared inline in T1. Per-module locales live in `<module>/locales/{es,en}.json`.
+- L4 All W1–W7 committed. Full suite 112/112, lint clean, build green. Independent verifier on the Worker API (security item 2): no blockers; uncaught KV errors now map to 503 JSON + nosniff (6307241). Day cycle no longer floods undo history.
+- L5 Open: nothing seen in a browser yet (all WebGL work); bundle 515 KB gzip > RNF-01 400 KB (needs code-splitting: postprocessing, heads, world, shapes, practice); blocky worlds can reach ~100k instances at res 256; CI never ran (push that created main triggered no run); Cloudflare secrets and KV namespace not created.
