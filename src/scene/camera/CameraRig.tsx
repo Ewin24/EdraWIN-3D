@@ -4,6 +4,7 @@ import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-thr
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useSceneStore } from '../../state/store';
 import { fovFromFocal } from './math';
+import { AidsProbe } from './AidsProbe';
 
 /** Default camera (perspective or orthographic) plus orbit controls; applies scene.camera position/target. */
 export function CameraRig() {
@@ -19,11 +20,12 @@ export function CameraRig() {
   return (
     <>
       {cam.type === 'perspective' ? (
-        <PerspectiveCamera makeDefault fov={fovFromFocal(cam.focalMm)} near={0.1} far={500} />
+        <PerspectiveCamera makeDefault fov={fovFromFocal(cam.focalMm)} near={cam.near} far={cam.far} />
       ) : (
-        <OrthographicCamera makeDefault zoom={60} near={-200} far={500} />
+        <OrthographicCamera makeDefault zoom={60} near={cam.near} far={cam.far} />
       )}
       <OrbitControls makeDefault />
+      <AidsProbe />
     </>
   );
 }
