@@ -1,0 +1,23 @@
+{
+  "world": {
+    "title": "Random world",
+    "random": "Random world",
+    "generate": "Generate",
+    "guided": "Guided composition",
+    "seed": "Seed",
+    "size": "Size",
+    "resolution": "Resolution",
+    "seaLevel": "Sea level",
+    "heightScale": "Height",
+    "biomeScale": "Biome size",
+    "vegetation": "Vegetation",
+    "blocky": "Blocky (voxel) look",
+    "blockSize": "Block size",
+    "envMode": "Background",
+    "mode": { "color": "Flat color", "gradient": "Gradient", "sky": "Procedural sky" },
+    "backgroundTop": "Gradient top",
+    "fog": "Atmospheric fog",
+    "fogDensity": "Fog density (x100)",
+    "fogColor": "Fog color"
+  }
+}

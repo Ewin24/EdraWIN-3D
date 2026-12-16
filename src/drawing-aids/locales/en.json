@@ -1,0 +1,11 @@
+{
+  "viewv1": {
+    "near": "Near clip", "far": "Far clip",
+    "section": "Section plane", "sectionOn": "Cut", "sectionAxis": "Axis", "sectionOffset": "Offset",
+    "cams": "Saved cameras", "camName": "Name", "camSave": "Save camera", "camLoad": "Load", "camDelete": "Delete", "camMax": "Maximum 10 cameras",
+    "frame": "Paper frame", "none": "None", "a4": "A4", "a5": "A5", "letter": "Letter", "square": "Square", "16:9": "16:9",
+    "landscape": "Landscape", "margin": "Margin",
+    "horizon": "Horizon and vanishing points (perspective only)", "mirror": "Mirror (M)",
+    "picker": "Value picker (0 % black, 100 % white)", "value": "Value"
+  }
+}

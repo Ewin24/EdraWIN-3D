@@ -1,0 +1,11 @@
+{
+  "viewv1": {
+    "near": "Plano cercano", "far": "Plano lejano",
+    "section": "Plano de corte", "sectionOn": "Cortar", "sectionAxis": "Eje", "sectionOffset": "Desplazamiento",
+    "cams": "Cámaras guardadas", "camName": "Nombre", "camSave": "Guardar cámara", "camLoad": "Cargar", "camDelete": "Borrar", "camMax": "Máximo 10 cámaras",
+    "frame": "Encuadre de papel", "none": "Ninguno", "a4": "A4", "a5": "A5", "letter": "Carta", "square": "Cuadrado", "16:9": "16:9",
+    "landscape": "Horizontal", "margin": "Margen",
+    "horizon": "Horizonte y puntos de fuga (solo perspectiva)", "mirror": "Espejo (M)",
+    "picker": "Cuentagotas de valor (0 % negro, 100 % blanco)", "value": "Valor"
+  }
+}

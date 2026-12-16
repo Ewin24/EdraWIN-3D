@@ -5,7 +5,7 @@ import { useSceneStore } from '../state/store';
 const R = 60;
 
 /** Top-down view of the light hemisphere: centre = elevation 90, rim = -90, angle = azimuth. */
-export function LightPad() {
+export function LightPad({ disabled = false }: { disabled?: boolean }) {
   const { t } = useTranslation();
   const key = useSceneStore((s) => s.scene.lights.key);
   const [drag, setDrag] = useState<{ azimuth: number; elevation: number } | null>(null);
@@ -26,6 +26,8 @@ export function LightPad() {
   return (
     <svg
       className="light-pad"
+      aria-disabled={disabled}
+      style={disabled ? { opacity: 0.4, pointerEvents: 'none' } : undefined}
       viewBox={`0 0 ${2 * R} ${2 * R}`}
       role="img"
       aria-label={t('light.pad')}
@@ -38,7 +40,8 @@ export function LightPad() {
       onPointerUp={(e) => {
         const v = fromEvent(e);
         setDrag(null);
-        useSceneStore.getState().updateKeyLight(v); // one undo step per drag
+        const st = useSceneStore.getState();
+        st.updateLights({ key: { ...st.scene.lights.key, ...v }, preset: '' }); // one undo step per drag
       }}
     >
       <circle cx={R} cy={R} r={R - 1} />

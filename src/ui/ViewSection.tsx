@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
-import type { RenderMode } from '../state/scene';
 import { QUICK_VIEWS, viewPosition } from '../scene/camera/math';
 import { capture } from '../scene/capture';
-import { Check, ColorField, Select, Slider } from './controls';
+import { useState } from 'react';
+import { useOverlayStore } from '../drawing-aids/overlayStore';
+import { Select, Slider } from './controls';
 
-const MODES: RenderMode[] = ['pbr', 'flat', 'values', 'notan', 'lines'];
 const GRIDS = ['none', '3x3', '4x4', 'custom'] as const;
 
 /** Camera as currently orbited, so switching view/type starts from what the user sees. */
@@ -22,8 +22,20 @@ function liveCamera() {
 
 export function ViewSection() {
   const { t } = useTranslation();
-  const { camera, render, environment: env, aids } = useSceneStore((s) => s.scene);
-  const { updateCamera, updateRender, updateEnvironment, updateAids } = useSceneStore.getState();
+  const { camera, aids, cameras } = useSceneStore((s) => s.scene);
+  const [name, setName] = useState('');
+  const picked = useOverlayStore((s) => s.value);
+  const setCameras = (c: typeof cameras) => {
+    const { scene, setScene } = useSceneStore.getState();
+    setScene({ ...scene, cameras: c });
+  };
+  const save = () => {
+    const live = liveCamera();
+    if (cameras.length < 10) setCameras([...cameras, { name: name.trim() || `#${cameras.length + 1}`, type: live.type, focalMm: live.focalMm, position: live.position, target: live.target }]);
+    setName('');
+  };
+  const frames = ['none', 'a4', 'a5', 'letter', 'square', '16:9'] as const;
+  const { updateCamera, updateAids } = useSceneStore.getState();
   const setCustom = (i: 0 | 1, v: number) => {
     const g: [number, number] = [...aids.gridCustom];
     g[i] = Math.min(20, Math.max(1, Math.floor(v) || 1));
@@ -61,28 +73,74 @@ export function ViewSection() {
             </button>
           ))}
         </div>
-      </details>
-      <details>
-        <summary>{t('section.render')}</summary>
+        <Slider label={t('viewv1.near')} value={camera.near} min={0.01} max={10} step={0.01} onChange={(near) => updateCamera({ near })} />
+        <Slider label={t('viewv1.far')} value={camera.far} min={10} max={2000} step={10} onChange={(far) => updateCamera({ far })} />
+        <label>
+          <input type="checkbox" checked={camera.section.enabled} onChange={(e) => updateCamera({ section: { ...camera.section, enabled: e.target.checked } })} />
+          {t('viewv1.section')}
+        </label>
+        {camera.section.enabled && (
+          <>
+            <Select
+              label={t('viewv1.sectionAxis')}
+              value={camera.section.axis}
+              options={(['x', 'y', 'z'] as const).map((a) => ({ value: a, label: a.toUpperCase() }))}
+              onChange={(axis) => updateCamera({ section: { ...camera.section, axis } })}
+            />
+            <Slider label={t('viewv1.sectionOffset')} value={camera.section.offset} min={-10} max={10} step={0.1} onChange={(offset) => updateCamera({ section: { ...camera.section, offset } })} />
+          </>
+        )}
         <Select
-          label={t('render.mode')}
-          value={render.mode}
-          options={MODES.map((m) => ({ value: m, label: t(`render.${m}`) }))}
-          onChange={(mode) => updateRender({ mode })}
+          label={t('viewv1.frame')}
+          value={camera.frame}
+          options={frames.map((f) => ({ value: f, label: t(`viewv1.${f}`) }))}
+          onChange={(frame) => updateCamera({ frame })}
         />
-        <Slider label={t('render.steps')} value={render.valueSteps} min={2} max={7} step={1} onChange={(valueSteps) => updateRender({ valueSteps })} />
-        <Check label={t('render.outlines')} checked={render.outlines} onChange={(outlines) => updateRender({ outlines })} />
-        <Slider label={t('render.outlineWidth')} value={render.outlineWidth} min={1} max={8} step={0.5} onChange={(outlineWidth) => updateRender({ outlineWidth })} />
+        {camera.frame !== 'none' && (
+          <>
+            <label>
+              <input type="checkbox" checked={camera.frameLandscape} onChange={(e) => updateCamera({ frameLandscape: e.target.checked })} />
+              {t('viewv1.landscape')}
+            </label>
+            <Slider label={t('viewv1.margin')} value={camera.frameMargin} min={0} max={0.2} step={0.01} onChange={(frameMargin) => updateCamera({ frameMargin })} />
+          </>
+        )}
       </details>
       <details>
-        <summary>{t('section.environment')}</summary>
-        <Check label={t('env.ground')} checked={env.ground} onChange={(ground) => updateEnvironment({ ground })} />
-        <ColorField label={t('env.groundColor')} value={env.groundColor} onChange={(groundColor) => updateEnvironment({ groundColor })} />
-        <Slider label={t('env.groundRoughness')} value={env.groundRoughness} min={0} max={1} step={0.05} onChange={(groundRoughness) => updateEnvironment({ groundRoughness })} />
-        <ColorField label={t('env.background')} value={env.background} onChange={(background) => updateEnvironment({ background })} />
+        <summary>{t('viewv1.cams')}</summary>
+        <div className="row">
+          <input aria-label={t('viewv1.camName')} placeholder={t('viewv1.camName')} value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
+          <button type="button" disabled={cameras.length >= 10} title={cameras.length >= 10 ? t('viewv1.camMax') : undefined} onClick={save}>
+            {t('viewv1.camSave')}
+          </button>
+        </div>
+        {cameras.map((c, i) => (
+          <div className="row" key={i}>
+            <span>{c.name}</span>
+            <button type="button" onClick={() => updateCamera({ type: c.type, focalMm: c.focalMm, position: c.position, target: c.target })}>
+              {t('viewv1.camLoad')}
+            </button>
+            <button type="button" onClick={() => setCameras(cameras.filter((_, j) => j !== i))}>
+              {t('viewv1.camDelete')}
+            </button>
+          </div>
+        ))}
       </details>
       <details>
         <summary>{t('section.aids')}</summary>
+        <label>
+          <input type="checkbox" checked={aids.horizon} onChange={(e) => updateAids({ horizon: e.target.checked })} />
+          {t('viewv1.horizon')}
+        </label>
+        <label>
+          <input type="checkbox" checked={aids.mirror} onChange={(e) => updateAids({ mirror: e.target.checked })} />
+          {t('viewv1.mirror')}
+        </label>
+        <label>
+          <input type="checkbox" checked={aids.valuePicker} onChange={(e) => updateAids({ valuePicker: e.target.checked })} />
+          {t('viewv1.picker')}
+        </label>
+        {aids.valuePicker && picked && <output>{t('viewv1.value')}: {picked.pct} %</output>}
         <Select
           label={t('aids.grid')}
           value={aids.grid}

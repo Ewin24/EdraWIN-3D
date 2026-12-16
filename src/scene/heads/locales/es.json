@@ -1,0 +1,19 @@
+{
+  "head": {
+    "add": "Añadir cabeza",
+    "random": "Cara aleatoria",
+    "faceted": "Vista en planos (facetado)",
+    "guides": "Guías de Loomis",
+    "skullWidth": "Ancho de cráneo",
+    "jaw": "Mandíbula",
+    "cheekbones": "Pómulos",
+    "noseLength": "Largo de nariz",
+    "noseWidth": "Ancho de nariz",
+    "eyeSize": "Tamaño de ojos",
+    "eyeSpacing": "Separación de ojos",
+    "lips": "Labios",
+    "ears": "Orejas",
+    "chin": "Mentón",
+    "detail": "Detalle"
+  }
+}

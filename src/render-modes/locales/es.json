@@ -1,0 +1,15 @@
+{
+  "renderv1": {
+    "wireframe": "Malla (wireframe)",
+    "construction": "Líneas de construcción",
+    "falseColor": "Colores falsos",
+    "ao": "Oclusión ambiental",
+    "fc": {
+      "light": "Luz",
+      "core": "Sombra propia",
+      "cast": "Sombra proyectada",
+      "highlight": "Brillo",
+      "reflected": "Luz reflejada"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { useUiStore } from '../ui/uiStore';
 import { CameraRig } from './camera/CameraRig';
 import { Objects } from './Objects';
 import { capture } from './capture';
+import { EnvironmentLayer } from '../environment/EnvironmentLayer';
 
 function CaptureRef() {
   const gl = useThree((s) => s.gl);
@@ -35,6 +36,7 @@ const KEYS = { w: 'translate', e: 'rotate', r: 'scale' } as const;
 
 export function Viewport() {
   const background = useSceneStore((s) => s.scene.environment.background);
+  const colorMode = useSceneStore((s) => s.scene.environment.backgroundMode === 'color');
   const select = useSceneStore((s) => s.select);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
@@ -47,11 +49,15 @@ export function Viewport() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <Canvas shadows="variance" gl={{ preserveDrawingBuffer: false }} onPointerMissed={() => select(null)}>
-      <color attach="background" args={[background]} />
+    <Canvas shadows="variance" gl={{ preserveDrawingBuffer: false }}
+      onCreated={({ gl }) => {
+        gl.localClippingEnabled = true;
+      }} onPointerMissed={() => select(null)}>
+      {colorMode && <color attach="background" args={[background]} />}
       <CaptureRef />
       <CameraRig />
       <Lights />
+      <EnvironmentLayer />
       <Ground />
       <Objects />
       <RenderEffects />

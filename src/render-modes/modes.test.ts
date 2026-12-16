@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveSteps, materialKind, outlinesActive } from './modes';
-import type { RenderState } from '../state/scene';
+import { composerNeeded, effectiveSteps, materialKind, outlinesActive } from './modes';
+import { defaultScene, type RenderState } from '../state/scene';
 
 const r = (p: Partial<RenderState>): RenderState => ({
+  ...defaultScene().render,
   mode: 'pbr',
   valueSteps: 4,
   outlines: false,
@@ -37,5 +38,17 @@ describe('render mode helpers', () => {
     expect(materialKind('values')).toBe('posterized');
     expect(materialKind('notan')).toBe('posterized');
     expect(materialKind('lines')).toBe('basic');
+  });
+  it('materialKind: falseColor overrides the mode', () => {
+    expect(materialKind('pbr', true)).toBe('falseColor');
+    expect(materialKind('lines', true)).toBe('falseColor');
+    expect(materialKind('lines', false)).toBe('basic');
+  });
+  it('composerNeeded only for outlines, ao or lines mode', () => {
+    expect(composerNeeded(r({}))).toBe(false);
+    expect(composerNeeded(r({ wireframe: true, falseColor: true }))).toBe(false);
+    expect(composerNeeded(r({ outlines: true }))).toBe(true);
+    expect(composerNeeded(r({ ao: true }))).toBe(true);
+    expect(composerNeeded(r({ mode: 'lines' }))).toBe(true);
   });
 });

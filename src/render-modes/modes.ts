@@ -1,6 +1,6 @@
 import type { RenderMode, RenderState } from '../state/scene';
 
-export type MaterialKind = 'standard' | 'flat' | 'posterized' | 'basic';
+export type MaterialKind = 'standard' | 'flat' | 'posterized' | 'basic' | 'falseColor';
 
 /** Number of tonal bands for values/notan; null when the mode does not posterize. */
 export function effectiveSteps(render: RenderState): number | null {
@@ -14,7 +14,14 @@ export function outlinesActive(render: RenderState): boolean {
   return render.outlines || render.mode === 'lines';
 }
 
-export function materialKind(mode: RenderMode): MaterialKind {
+/** The composer (post effects) only exists when something needs it. */
+export function composerNeeded(render: RenderState): boolean {
+  return outlinesActive(render) || render.ao;
+}
+
+/** False color overrides every shading mode (wireframe stays orthogonal). */
+export function materialKind(mode: RenderMode, falseColor = false): MaterialKind {
+  if (falseColor) return 'falseColor';
   switch (mode) {
     case 'flat':
       return 'flat';

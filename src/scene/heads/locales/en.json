@@ -1,0 +1,19 @@
+{
+  "head": {
+    "add": "Add head",
+    "random": "Random face",
+    "faceted": "Planes view (faceted)",
+    "guides": "Loomis guides",
+    "skullWidth": "Skull width",
+    "jaw": "Jaw",
+    "cheekbones": "Cheekbones",
+    "noseLength": "Nose length",
+    "noseWidth": "Nose width",
+    "eyeSize": "Eye size",
+    "eyeSpacing": "Eye spacing",
+    "lips": "Lips",
+    "ears": "Ears",
+    "chin": "Chin",
+    "detail": "Detail"
+  }
+}

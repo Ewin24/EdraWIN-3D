@@ -1,0 +1,12 @@
+{
+  "practice": {
+    "title": "Práctica", "duration": "Duración", "change": "Cambiar", "mute": "Silenciar aviso",
+    "start": "Iniciar", "pause": "Pausar", "resume": "Reanudar", "stop": "Detener", "daily": "Reto diario",
+    "kind": { "subject": "Sujeto", "angle": "Ángulo", "light": "Luz" }
+  },
+  "share": {
+    "exportJson": "Exportar JSON", "importJson": "Importar JSON", "exportGlb": "Exportar GLB",
+    "importFailed": "Ese archivo no es una escena válida.",
+    "shortFailed": "Enlace corto no disponible; se copió la URL larga."
+  }
+}

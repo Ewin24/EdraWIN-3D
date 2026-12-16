@@ -1,0 +1,23 @@
+{
+  "world": {
+    "title": "Mundo aleatorio",
+    "random": "Mundo aleatorio",
+    "generate": "Generar",
+    "guided": "Composición guiada",
+    "seed": "Semilla",
+    "size": "Tamaño",
+    "resolution": "Resolución",
+    "seaLevel": "Nivel del mar",
+    "heightScale": "Altura",
+    "biomeScale": "Tamaño de biomas",
+    "vegetation": "Vegetación",
+    "blocky": "Aspecto en bloques (vóxel)",
+    "blockSize": "Tamaño de bloque",
+    "envMode": "Fondo",
+    "mode": { "color": "Color plano", "gradient": "Degradado", "sky": "Cielo procedural" },
+    "backgroundTop": "Degradado arriba",
+    "fog": "Niebla atmosférica",
+    "fogDensity": "Densidad de niebla (x100)",
+    "fogColor": "Color de niebla"
+  }
+}
