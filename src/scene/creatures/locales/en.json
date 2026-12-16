@@ -1,0 +1,13 @@
+{
+  "creature": {
+    "add": "Add creature",
+    "random": "Random creature",
+    "skeleton": "Show skeleton",
+    "archetype": "Archetype",
+    "archetypes": { "quadruped": "Quadruped", "biped": "Biped", "bird": "Bird", "fish": "Fish", "insect": "Insect", "random": "Random" },
+    "legs": "Leg pairs",
+    "neck": "Neck",
+    "tail": "Tail",
+    "bulk": "Bulk"
+  }
+}

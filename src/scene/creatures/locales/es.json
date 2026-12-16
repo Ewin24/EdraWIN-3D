@@ -1,0 +1,13 @@
+{
+  "creature": {
+    "add": "Agregar criatura",
+    "random": "Criatura aleatoria",
+    "skeleton": "Mostrar esqueleto",
+    "archetype": "Arquetipo",
+    "archetypes": { "quadruped": "Cuadrúpedo", "biped": "Bípedo", "bird": "Ave", "fish": "Pez", "insect": "Insecto", "random": "Aleatorio" },
+    "legs": "Pares de patas",
+    "neck": "Cuello",
+    "tail": "Cola",
+    "bulk": "Corpulencia"
+  }
+}
