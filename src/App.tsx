@@ -8,6 +8,7 @@ import { GridOverlay } from './drawing-aids/GridOverlay';
 import { Panel } from './ui/Panel';
 import { AidsOverlay } from './drawing-aids/AidsOverlay';
 import { PracticeOverlay } from './practice/PracticeOverlay';
+import { Stage } from './guide/Stage';
 import { useGuideStore } from './guide/guideStore';
 import { usePhotoStore } from './photo/photoStore';
 
@@ -20,7 +21,8 @@ export default function App() {
   useUndoShortcuts();
   const { t } = useTranslation();
   const startOpen = useGuideStore((s) => s.startOpen);
-  const modelGuide = useGuideStore((s) => s.active !== null);
+  const aspect = useGuideStore((s) => s.active?.aspect);
+  const modelGuide = aspect !== undefined;
   const photoGuide = usePhotoStore((s) => s.active !== null);
   const guiding = modelGuide || photoGuide;
   useEffect(() => {
@@ -38,6 +40,7 @@ export default function App() {
         <GridOverlay />
         <AidsOverlay />
         <PracticeOverlay />
+        {modelGuide && !photoGuide && <Stage aspect={aspect} />}
       </div>
       {!photoGuide && <Panel />}
       {!guiding && (

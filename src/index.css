@@ -60,17 +60,21 @@ button[aria-pressed='true'] { background: #cde; }
 .file:focus-within { outline: 3px solid #1450b8; outline-offset: 2px; }
 .guide-open { position: fixed; top: 8px; left: 8px; min-height: 36px; padding: 0 14px; }
 /* The guide takes the panel's place and the viewport shrinks, so it never covers the subject. */
-.viewport.guided { right: 320px; }
-.guide { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; box-sizing: border-box; overflow-y: auto; padding: 16px 14px; background: #fff; border-left: 1px solid #ccc; }
+.viewport.guided { right: 340px; }
+.guide { position: fixed; top: 0; right: 0; bottom: 0; width: 340px; box-sizing: border-box; overflow-y: auto; padding: 16px 14px; background: #fff; border-left: 1px solid #ccc; }
 .guided ~ .panel { z-index: 1; }
-.guided ~ .panel-toggle[aria-expanded='false'] { right: 328px; }
+/* At the bottom: the names of the grid squares are at the top. */
+.guided ~ .panel-toggle { top: auto; bottom: 8px; }
+.guided ~ .panel-toggle[aria-expanded='false'] { right: 348px; }
 @media (max-width: 767px) {
-  .viewport.guided { right: 0; bottom: 230px; }
-  .guide { top: auto; left: 0; width: auto; height: 230px; padding: 10px 14px; border-left: 0; border-top: 1px solid #ccc; }
+  .viewport.guided { right: 0; bottom: 42dvh; }
+  .guide { top: auto; left: 0; width: auto; height: 42dvh; padding: 10px 14px; border-left: 0; border-top: 1px solid #ccc; }
+  .guided ~ .panel-toggle { bottom: calc(42dvh + 8px); }
   .guided ~ .panel-toggle[aria-expanded='false'] { right: 8px; }
 }
 .guide h2 { margin: 0 0 4px; font-size: 17px; }
 .guide h2:focus { outline: none; }
 .guide p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
-.guide progress { width: 100%; height: 6px; }
 .start button:not(.card), .guide button { min-height: 36px; }
+.card small { display: block; color: #555; font-weight: 400; }
+.resume { display: block; width: 100%; margin: 0 0 14px; }

@@ -1,10 +1,13 @@
 {
   "photo": {
     "original": "Foto original",
-    "showOriginal": "Ver la original",
-    "grid": "Cuadrícula",
     "palette": "Colores base, del más oscuro al más claro",
-    "kind": { "label": "La imagen es", "thing": "Un objeto", "landscape": "Un paisaje", "person": "Una persona" },
+    "kind": {
+      "label": "La imagen es",
+      "thing": "Un objeto",
+      "landscape": "Un paisaje",
+      "person": "Una persona"
+    },
     "error": {
       "invalid": "No se pudo abrir el archivo. Elige una imagen (JPG, PNG o WebP).",
       "size": "La imagen es demasiado grande o demasiado pequeña. Prueba con otra.",
@@ -13,47 +16,137 @@
     "step": {
       "place": {
         "title": "Ubica",
-        "text": "Traza en tu papel la misma cuadrícula de 3×3, muy suave. Marca arriba, abajo y los lados del motivo; todavía sin detalles.",
-        "thing": "Traza la cuadrícula de 3×3, muy suave. Marca el alto y el ancho del objeto, dibuja su eje central y las elipses de arriba y de la base.",
-        "landscape": "Traza la cuadrícula de 3×3, muy suave. Marca primero el horizonte y luego dónde empieza y termina cada gran zona.",
-        "person": "Traza la cuadrícula de 3×3, muy suave. Dibuja el óvalo de la cabeza, su línea central y la línea de los ojos a media altura. Si es de cuerpo entero, usa la cabeza para medir el resto."
+        "why": "Primero decides cuánto espacio ocupa cada cosa.",
+        "do": [
+          "Marca los cuatro límites del motivo: arriba, abajo, izquierda y derecha.",
+          "Une las marcas con líneas rectas y suaves."
+        ],
+        "check": "Cada límite cae en el mismo cuadro que en la imagen.",
+        "avoid": "Empezar por un detalle y quedarse sin papel.",
+        "landscape": {
+          "do": [
+            "Traza el horizonte a la misma altura dentro de su cuadro.",
+            "Marca dónde empieza y termina cada zona grande."
+          ]
+        },
+        "person": {
+          "do": [
+            "Marca lo más alto del pelo, el mentón y los lados de la cabeza, y dibuja el óvalo.",
+            "Traza la línea central de la cara y la de los ojos, a media altura de la cabeza."
+          ]
+        }
       },
       "masses": {
         "title": "Grandes masas",
-        "text": "Dibuja solo las formas grandes, con líneas rectas y sueltas. Sombrea suave las oscuras y compara cada tamaño con la cuadrícula.",
-        "landscape": "Encaja el cielo y después las formas grandes, de la más lejana a la más cercana. Piensa en siluetas, no en árboles ni piedras.",
-        "person": "Encaja la cabeza, el cuello, los hombros y la mancha del cabello como formas simples. No dibujes todavía los ojos ni la boca."
+        "why": "Pocas formas grandes sostienen todo el dibujo.",
+        "do": [
+          "Dibuja el borde de las formas grandes con líneas rectas y sueltas.",
+          "Compara cada tamaño con los cuadros de la cuadrícula.",
+          "Sombrea muy suave las formas oscuras."
+        ],
+        "check": "Se entiende la imagen con menos de diez formas.",
+        "avoid": "Seguir cada curva pequeña del borde.",
+        "landscape": {
+          "do": [
+            "Separa el cielo de la tierra.",
+            "Dibuja las siluetas de lo más lejano a lo más cercano.",
+            "Sombrea muy suave las masas oscuras."
+          ]
+        },
+        "person": {
+          "do": [
+            "Dibuja el pelo como una sola mancha.",
+            "Encaja el cuello y los hombros con líneas rectas.",
+            "Sombrea muy suave el lado oscuro de la cara, sin ojos ni boca todavía."
+          ]
+        }
       },
       "contour": {
         "title": "Contorno",
-        "text": "Sobre tus formas, dibuja los bordes definitivos. Haz más firme la línea donde veas trazos oscuros y suave en los demás; no copies cada textura.",
-        "landscape": "Avanza del fondo al frente. Deja las líneas lejanas muy suaves y marca más las cercanas; resume el follaje en grupos.",
-        "person": "Define el borde de la cara y el cabello. Ubica ojos, nariz y boca comparando distancias antes de repasarlos."
+        "why": "Encima de las masas van los bordes definitivos.",
+        "do": [
+          "Toca un cuadro para ampliarlo y dibuja lo que hay dentro. Sigue con el de al lado.",
+          "Haz más firme la línea donde el trazo es oscuro.",
+          "Borra las líneas de apoyo."
+        ],
+        "check": "Las líneas se unen bien entre un cuadro y el siguiente.",
+        "avoid": "Copiar cada textura: resume.",
+        "person": {
+          "do": [
+            "Toca los cuadros de la cara para ampliarlos y coloca ojos, nariz y boca comparando distancias.",
+            "Dibuja el borde de la cara y del pelo.",
+            "Deja suaves las líneas de la piel y firmes las de los ojos y el pelo."
+          ]
+        }
       },
       "shadow": {
         "title": "Luz y sombra",
-        "text": "Hay solo dos tonos. Entrecierra los ojos y rellena toda la zona oscura con un gris parejo. El papel queda blanco en la luz."
+        "why": "Con solo dos tonos ya aparece el volumen.",
+        "do": [
+          "Dibuja muy suave el borde de cada mancha oscura.",
+          "Rellena todas con el mismo gris, en una sola dirección.",
+          "Deja el resto en blanco."
+        ],
+        "check": "Entrecierra los ojos: ves las mismas manchas en los dos.",
+        "avoid": "Usar varios grises en este paso."
       },
       "values": {
         "title": "Valores",
-        "text": "Ahora hay cinco tonos. Trabaja de claro a oscuro: añade los grises medios por capas y deja el negro para el final.",
-        "person": "Añade los grises por capas, de claro a oscuro. En la cara, suaviza los cambios y reserva lo más oscuro para ojos, fosas nasales y cabello."
+        "why": "Los grises intermedios dan forma y profundidad.",
+        "do": [
+          "Deja blanco lo más claro y cubre lo demás con un gris suave.",
+          "Añade una capa en cada zona más oscura.",
+          "Refuerza el negro solo al final."
+        ],
+        "check": "Puedes señalar cinco tonos distintos.",
+        "avoid": "Empezar por el negro. Si vas a pintar con color, puedes pasar al paso siguiente."
       },
       "colors": {
         "title": "Colores base",
-        "text": "Mezcla los colores de la muestra y pinta cada zona plana, sin degradados. Empieza por las zonas más grandes.",
-        "landscape": "Mezcla los colores de la muestra. Pinta primero el cielo y avanza del fondo al frente con manchas planas.",
-        "person": "Mezcla los colores de la muestra. Pinta primero el fondo, después la piel, el cabello y la ropa con manchas planas."
+        "why": "Un color plano por zona, sin detalles.",
+        "do": [
+          "Mezcla los colores de la muestra y pruébalos en un papel aparte.",
+          "Pinta primero las zonas más grandes.",
+          "Rellena las pequeñas y cubre todo el papel."
+        ],
+        "check": "Desde lejos, las manchas ya parecen la imagen.",
+        "avoid": "Usar el color directo del tubo: casi siempre es demasiado intenso.",
+        "landscape": {
+          "do": [
+            "Mezcla los colores de la muestra y pruébalos en un papel aparte.",
+            "Pinta el cielo y sigue del fondo hacia el frente.",
+            "Cubre todo el papel con manchas planas."
+          ]
+        },
+        "person": {
+          "do": [
+            "Mezcla los colores de la muestra y pruébalos en un papel aparte.",
+            "Pinta el fondo, la piel, el pelo y la ropa, en ese orden.",
+            "Usa un tono más oscuro de piel para el lado en sombra."
+          ]
+        }
       },
       "shades": {
         "title": "Matices",
-        "text": "Sobre los colores base, añade las variaciones de cada zona con pinceladas pequeñas. Une los bordes solo donde la forma es redonda.",
-        "landscape": "Añade las variaciones: el fondo más pálido y azulado, el frente más contrastado. Sugiere el follaje con toques cortos.",
-        "person": "Añade los cambios de color de la piel con pinceladas suaves que sigan la forma de la cara. Deja bordes firmes en ojos y labios."
+        "why": "Las variaciones pequeñas dan vida a cada zona.",
+        "do": [
+          "Añade a cada zona un tono más claro y otro más oscuro.",
+          "Suaviza los bordes en las formas redondas y deja duros los demás.",
+          "Amplía los cuadros con más detalle y trabaja uno por uno."
+        ],
+        "check": "Las formas redondas se ven redondas.",
+        "avoid": "Mezclar tanto que los colores se vuelvan grises."
       },
       "finish": {
         "title": "Acabado",
-        "text": "Compara tu trabajo con la original. Refuerza las sombras más oscuras, añade los brillos más claros y detalla solo donde quieras la atención."
+        "why": "Unos pocos toques dirigen la mirada.",
+        "do": [
+          "Refuerza las sombras más oscuras.",
+          "Añade los brillos más claros.",
+          "Detalla solo el punto de atención y firma tu obra."
+        ],
+        "check": "Haz una foto a tu dibujo y compárala aquí abajo con la imagen.",
+        "avoid": "Detallar todo por igual."
       }
     }
   }

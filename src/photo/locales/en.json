@@ -1,10 +1,13 @@
 {
   "photo": {
     "original": "Original photo",
-    "showOriginal": "See the original",
-    "grid": "Grid",
-    "palette": "Base colours, darkest to lightest",
-    "kind": { "label": "The picture is", "thing": "An object", "landscape": "A landscape", "person": "A person" },
+    "palette": "Base colors, darkest to lightest",
+    "kind": {
+      "label": "The picture is",
+      "thing": "An object",
+      "landscape": "A landscape",
+      "person": "A person"
+    },
     "error": {
       "invalid": "The file could not be opened. Choose an image (JPG, PNG or WebP).",
       "size": "The image is too large or too small. Try another one.",
@@ -13,47 +16,137 @@
     "step": {
       "place": {
         "title": "Place it",
-        "text": "Draw the same 3×3 grid on your paper, very lightly. Mark the top, bottom and sides of the subject; no details yet.",
-        "thing": "Draw the 3×3 grid, very lightly. Mark the height and width of the object, then its centre axis and the ellipses at the top and base.",
-        "landscape": "Draw the 3×3 grid, very lightly. Mark the horizon first, then where each large area starts and ends.",
-        "person": "Draw the 3×3 grid, very lightly. Sketch the oval of the head, its centre line and the eye line at half height. For a full figure, use the head to measure the rest."
+        "why": "First decide how much space each thing takes up.",
+        "do": [
+          "Mark the four limits of the subject: top, bottom, left and right.",
+          "Join the marks with light, straight lines."
+        ],
+        "check": "Each limit falls in the same square as in the image.",
+        "avoid": "Starting with a detail and running out of paper.",
+        "landscape": {
+          "do": [
+            "Draw the horizon at the same height inside its square.",
+            "Mark where each large area starts and ends."
+          ]
+        },
+        "person": {
+          "do": [
+            "Mark the top of the hair, the chin and the sides of the head, then draw the oval.",
+            "Draw the centre line of the face and the eye line, halfway up the head."
+          ]
+        }
       },
       "masses": {
-        "title": "Big masses",
-        "text": "Draw only the large shapes, with loose straight lines. Shade the dark ones lightly and check every size against the grid.",
-        "landscape": "Block in the sky, then the large shapes from the farthest to the nearest. Think in silhouettes, not single trees or stones.",
-        "person": "Block in the head, neck, shoulders and hair as simple shapes. Leave the eyes and mouth for later."
+        "title": "Large masses",
+        "why": "A few large shapes hold the whole drawing together.",
+        "do": [
+          "Draw the edges of the large shapes with loose, straight lines.",
+          "Compare each size with the squares of the grid.",
+          "Shade the dark shapes very lightly."
+        ],
+        "check": "The image reads with fewer than ten shapes.",
+        "avoid": "Following every small curve of the edge.",
+        "landscape": {
+          "do": [
+            "Separate the sky from the land.",
+            "Draw the outlines from farthest to nearest.",
+            "Shade the dark masses very lightly."
+          ]
+        },
+        "person": {
+          "do": [
+            "Draw the hair as a single shape.",
+            "Place the neck and shoulders with straight lines.",
+            "Shade the dark side of the face very lightly, no eyes or mouth yet."
+          ]
+        }
       },
       "contour": {
         "title": "Contour",
-        "text": "Over your shapes, draw the final edges. Press harder where the lines are dark and lighter elsewhere; do not copy every texture.",
-        "landscape": "Work from back to front. Keep distant lines very light and press more on near ones; group foliage into clumps.",
-        "person": "Define the edge of the face and hair. Place eyes, nose and mouth by comparing distances before you go over them."
+        "why": "The final edges go on top of the masses.",
+        "do": [
+          "Tap a square to enlarge it and draw what is inside. Then move to the next one.",
+          "Press harder where the line is dark.",
+          "Erase the guide lines."
+        ],
+        "check": "The lines meet cleanly between one square and the next.",
+        "avoid": "Copying every texture: summarise.",
+        "person": {
+          "do": [
+            "Tap the squares of the face to enlarge them and place eyes, nose and mouth by comparing distances.",
+            "Draw the edge of the face and hair.",
+            "Keep the lines of the skin soft and those of eyes and hair firm."
+          ]
+        }
       },
       "shadow": {
         "title": "Light and shadow",
-        "text": "There are only two tones. Squint and fill the whole dark area with one even grey. Leave the paper white in the light."
+        "why": "With just two tones volume appears.",
+        "do": [
+          "Lightly outline each dark shape.",
+          "Fill them all with the same gray, in one direction.",
+          "Leave the rest white."
+        ],
+        "check": "Squint: you see the same shapes in both.",
+        "avoid": "Using several grays in this step."
       },
       "values": {
         "title": "Values",
-        "text": "Now there are five tones. Work from light to dark: build the middle greys in layers and keep black for last.",
-        "person": "Build the greys in layers, light to dark. Keep changes soft on the face and save the darkest tone for eyes, nostrils and hair."
+        "why": "The grays in between give form and depth.",
+        "do": [
+          "Leave the lightest areas white and cover the rest with a soft gray.",
+          "Add one layer to each darker area.",
+          "Strengthen the black only at the end."
+        ],
+        "check": "You can point to five different tones.",
+        "avoid": "Starting with black. If you are going to paint in color, you can go on to the next step."
       },
       "colors": {
-        "title": "Base colours",
-        "text": "Mix the colours in the swatches and paint each area flat, with no gradients. Start with the largest areas.",
-        "landscape": "Mix the colours in the swatches. Paint the sky first, then work from back to front with flat patches.",
-        "person": "Mix the colours in the swatches. Paint the background first, then skin, hair and clothes as flat patches."
+        "title": "Base colors",
+        "why": "One flat color per area, no details.",
+        "do": [
+          "Mix the sample colors and try them on a separate sheet.",
+          "Paint the largest areas first.",
+          "Fill in the small ones and cover the whole paper."
+        ],
+        "check": "From a distance, the patches already look like the image.",
+        "avoid": "Using color straight from the tube: it is almost always too intense.",
+        "landscape": {
+          "do": [
+            "Mix the sample colors and try them on a separate sheet.",
+            "Paint the sky and work from back to front.",
+            "Cover the whole paper with flat patches."
+          ]
+        },
+        "person": {
+          "do": [
+            "Mix the sample colors and try them on a separate sheet.",
+            "Paint background, skin, hair and clothes, in that order.",
+            "Use a darker skin tone for the side in shadow."
+          ]
+        }
       },
       "shades": {
         "title": "Shades",
-        "text": "Over the base colours, add the variations in each area with small strokes. Blend edges only where the form is round.",
-        "landscape": "Add the variations: paler and bluer in the distance, more contrast up front. Suggest foliage with short dabs.",
-        "person": "Add the colour changes of the skin with soft strokes that follow the shape of the face. Keep firm edges on eyes and lips."
+        "why": "Small variations bring each area to life.",
+        "do": [
+          "Give each area one lighter and one darker tone.",
+          "Soften the edges on round forms and keep the others hard.",
+          "Enlarge the squares with more detail and work through them one by one."
+        ],
+        "check": "Round forms look round.",
+        "avoid": "Mixing so much that the colors turn gray."
       },
       "finish": {
         "title": "Finish",
-        "text": "Compare your work with the original. Deepen the darkest shadows, add the lightest highlights and detail only where you want attention."
+        "why": "A few touches direct the eye.",
+        "do": [
+          "Strengthen the darkest shadows.",
+          "Add the lightest highlights.",
+          "Detail only the focal point and sign your work."
+        ],
+        "check": "Take a photo of your drawing and compare it with the image below.",
+        "avoid": "Detailing everything equally."
       }
     }
   }

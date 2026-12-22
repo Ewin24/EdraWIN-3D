@@ -1,9 +1,9 @@
 {
   "start": {
     "title": "What do you want to draw today?",
-    "intro": "Choose a subject or use your own image. We guide you step by step.",
+    "intro": "Choose a subject or use your own image. We guide you step by step. First time? Start with Basic shapes.",
     "gallery": "Gallery",
-    "galleryIntro": "Hand-picked scenes with light and framing ready.",
+    "galleryIntro": "Chosen scenes, from easiest to hardest.",
     "free": "Explore on my own",
     "current": "Guide my current scene",
     "open": "Draw step by step",
@@ -20,7 +20,15 @@
     },
     "image": "Use my image",
     "imageHint": "A photo of anything: you can also drop it here or paste it. It is analysed on your device and never uploaded.",
-    "analysing": "Analysing the image…"
+    "analysing": "Analysing the image…",
+    "resume": "Continue where I left off",
+    "resumeInfo": "{{title}}, step {{n}}",
+    "level": {
+      "1": "Easy",
+      "2": "Medium",
+      "3": "Hard"
+    },
+    "done": "Finished"
   },
   "gallery": {
     "firstSolids": "First solids",
@@ -47,64 +55,250 @@
   "guide": {
     "label": "Drawing guide",
     "count": "Step {{n}} of {{total}}:",
-    "progress": "Guide progress",
     "back": "Back",
     "next": "Next",
     "done": "Finish",
     "exit": "Exit guide",
     "another": "Another model",
-    "frame": {
-      "title": "Place it",
-      "text": "Lightly draw the same 3×3 grid on your paper. Mark where the model starts and ends: top, bottom, left and right.",
-      "landscape": "Lightly draw the same 3×3 grid on your paper. Draw the horizon line first, then place the largest masses."
+    "paper": "Lightly draw a {{w}} × {{h}} cm frame on your paper and divide it into 3 columns and 3 rows.",
+    "minutes": "About {{n}} min.",
+    "progress": "Steps",
+    "check": "Check",
+    "avoid": "Common mistake",
+    "grid": "Grid",
+    "peek": "Show the final result",
+    "move": "Move the view",
+    "moveHint": "Turn the model to the view you want, then clear the box. Do not change it once you have started.",
+    "replay": "Play the strokes again",
+    "cells": "Grid squares",
+    "zoomIn": "Enlarge square {{cell}}",
+    "zoomOut": "Leave square {{cell}}",
+    "zoomBack": "back",
+    "compare": {
+      "open": "Compare with my drawing",
+      "title": "Your drawing on top",
+      "help": "Drag it and adjust the size until the frames match. The photo never leaves your device.",
+      "opacity": "Opacity (%)",
+      "size": "Size (%)",
+      "turn": "Rotation (°)",
+      "close": "Remove my drawing",
+      "alt": "Photo of your drawing"
     },
-    "build": {
-      "title": "Build it",
-      "text": "Draw each volume as if it were transparent. Use the axes and ellipses to give it depth.",
-      "landscape": "The gray gets lighter with distance. Group the shapes into foreground, middle ground and background, without details."
+    "step": {
+      "frame": {
+        "title": "Place it",
+        "why": "First decide how much of the paper the model takes up.",
+        "do": [
+          "Find the squares the model touches and mark its four limits: top, bottom, left and right.",
+          "Join the marks with a few straight lines, like a box around it."
+        ],
+        "check": "The height and width of your box cover the same squares as on the screen.",
+        "avoid": "Starting with a detail, such as an eye or a hand, and running out of paper.",
+        "landscape": {
+          "do": [
+            "Draw the horizon line (green on the screen) at the same height inside its square.",
+            "Mark where each large mass starts and ends: water, hills and groups of trees."
+          ]
+        }
+      },
+      "build": {
+        "title": "Build",
+        "why": "Simple forms give you volume before detail.",
+        "do": [
+          "Draw each volume whole, including the part you cannot see, as if it were glass.",
+          "Draw the axis of each form and its top and bottom ellipses.",
+          "Check which form covers which and erase what lies behind."
+        ],
+        "check": "The ellipses have rounded ends, and the bottom one looks slightly more open than the top one.",
+        "avoid": "Giving ellipses pointed ends, or drawing the base of a cylinder flat.",
+        "landscape": {
+          "title": "Planes of distance",
+          "why": "Separating near, middle and far creates depth.",
+          "do": [
+            "Draw the outline of what is farthest, the lightest part, with a very soft line.",
+            "Add the middle ground and then the foreground, each in front of the last.",
+            "Group the trees into patches: no leaves or windows yet."
+          ],
+          "check": "You can count three planes, and the front one is the largest.",
+          "avoid": "Drawing every tree on its own and losing the large shapes."
+        }
+      },
+      "skeleton": {
+        "title": "Skeleton",
+        "why": "The red lines set the pose and the proportions.",
+        "do": [
+          "Draw the main line of the body in one movement.",
+          "Mark a dot at each joint (blue on the screen).",
+          "Join the dots with straight lines."
+        ],
+        "check": "Each joint falls in the same square as on the screen.",
+        "avoid": "Pressing hard: these lines are erased at the end.",
+        "figure": {
+          "do": [
+            "Draw the line from head to hips in one movement.",
+            "Cross it with two short lines, shoulders and hips. Copy how they tilt.",
+            "Bring the legs down to the feet, then the arms, with a dot at each joint."
+          ]
+        },
+        "hand": {
+          "do": [
+            "Mark the wrist and fan out four lines to the knuckles: they form an arc, not a straight line.",
+            "Follow each finger with its three segments, each slightly shorter than the last.",
+            "Start the thumb near the wrist, out to one side."
+          ]
+        },
+        "creature": {
+          "do": [
+            "Draw the line of the spine, from head to tail.",
+            "Mark where the legs or wings join the body.",
+            "Draw each one with its bends and a dot at each joint."
+          ]
+        }
+      },
+      "volumes": {
+        "title": "Volumes",
+        "why": "Now dress the skeleton in simple forms.",
+        "do": [
+          "Wrap the largest parts in ovals.",
+          "Turn the long segments into tapering cylinders.",
+          "Add the small parts last."
+        ],
+        "check": "If you erase the skeleton lines, the pose still reads.",
+        "avoid": "Drawing every segment with the same thickness.",
+        "head": {
+          "do": [
+            "Draw a large circle for the skull.",
+            "Hang a narrower oval from it for the face, down to the chin.",
+            "Add the neck as a cylinder leaning slightly forward."
+          ],
+          "why": "A head starts with two forms: the skull and the face.",
+          "check": "The skull is the largest form, and the face hangs from its front.",
+          "avoid": "Drawing the head as a single oval and leaving the skull small."
+        },
+        "figure": {
+          "do": [
+            "Draw an oval for the chest and a shorter one for the hips, with the tilt you already marked.",
+            "Join them at the waist and set the head on the neck.",
+            "Turn arms and legs into cylinders that taper towards hands and feet."
+          ]
+        },
+        "hand": {
+          "do": [
+            "Draw the palm as a box with rounded corners.",
+            "Add an oval at the base of the thumb.",
+            "Make each finger segment a short cylinder."
+          ]
+        },
+        "creature": {
+          "do": [
+            "Draw the largest oval for the chest.",
+            "Add the rest of the body and join both parts with a smooth curve.",
+            "Add the head and the legs, wings or fins as simple forms."
+          ]
+        }
+      },
+      "axes": {
+        "title": "Axes of the face",
+        "why": "These lines tell you where each feature goes.",
+        "do": [
+          "Draw the centre line (blue): it shows where the face is looking.",
+          "Cross it with the eye line (orange) halfway up the head and the brow line (yellow) just above.",
+          "Add the base of the nose (green) and the chin (purple)."
+        ],
+        "check": "The lines curve around the head, like ribbons on a ball. The red oval is the skull seen from the side.",
+        "avoid": "Placing the eyes too high: they sit halfway up, counting the skull."
+      },
+      "planes": {
+        "title": "Planes",
+        "why": "A face is easier to shade if you think of it as a carved box.",
+        "do": [
+          "Separate the front of the face from the sides with a line from temple to chin.",
+          "Mark the nose as a wedge with four faces: front, two sides and base.",
+          "Sink the eye sockets and mark the cheekbones."
+        ],
+        "check": "You can point to the planes that face the light and those that do not.",
+        "avoid": "Copying every facet: the large planes are enough."
+      },
+      "contour": {
+        "title": "Contour",
+        "why": "The final line goes on top of the construction.",
+        "do": [
+          "Follow the outer edge with long strokes, without going over it many times.",
+          "Press harder where one form covers another and on the shadow side.",
+          "Carefully erase the construction lines."
+        ],
+        "check": "Step back a metre: the outline alone is already recognisable.",
+        "avoid": "Making the whole line equally thick.",
+        "head": {
+          "do": [
+            "Draw the edge of the face and hair as a single shape.",
+            "Place the eyes on their line, then nose and mouth. One more eye fits between the two.",
+            "Press harder on the upper eyelid and the line between the lips, and soften the rest."
+          ]
+        },
+        "figure": {
+          "do": [
+            "Follow the edge with long strokes, from one joint to the next.",
+            "Where one form covers another, let one line pass in front.",
+            "Draw hands and feet as simple shapes, without counting fingers."
+          ]
+        },
+        "hand": {
+          "do": [
+            "Follow each finger from base to tip with long strokes.",
+            "Mark the creases of knuckles and palm with short lines.",
+            "Strengthen the line where one finger covers another."
+          ]
+        },
+        "creature": {
+          "do": [
+            "Join the volumes with a continuous line, from head to tail.",
+            "Press harder under the belly and where one leg covers another.",
+            "Add the eye, the nose or beak and the feet."
+          ]
+        },
+        "landscape": {
+          "do": [
+            "Go over the foreground with a firm line.",
+            "Keep the middle ground softer and the far distance almost invisible.",
+            "Suggest treetops with a wavy line, without leaves."
+          ]
+        }
+      },
+      "shadow": {
+        "title": "Light and shadow",
+        "why": "With just two tones the drawing already has volume.",
+        "do": [
+          "Lightly outline each black shape you see on the screen.",
+          "Fill them all with the same gray, with strokes in one direction.",
+          "Leave the rest of the paper white."
+        ],
+        "check": "Squint: your drawing and the screen show the same dark shapes.",
+        "avoid": "Using several grays now: that comes in the next step."
+      },
+      "values": {
+        "title": "Values",
+        "why": "The grays in between make forms turn.",
+        "do": [
+          "Leave the lightest areas white and cover everything else with a soft gray.",
+          "Add another layer over the two darkest tones.",
+          "Strengthen only the black areas."
+        ],
+        "check": "You can point to four different tones, and the darkest takes up little space.",
+        "avoid": "Starting with black: darkening is easy, lightening is hard."
+      },
+      "finish": {
+        "title": "Finish",
+        "why": "A few touches direct the eye.",
+        "do": [
+          "Soften the change between tones on round forms and keep the edges of cast shadows hard.",
+          "Choose a focal point and put the strongest contrast there.",
+          "Lift the highlights with an eraser and sign your drawing."
+        ],
+        "check": "Take a photo of your drawing and compare it with the model below.",
+        "avoid": "Smudging everything with a finger: the drawing loses strength."
+      }
     },
-    "contour": {
-      "title": "Contour",
-      "text": "Go over the edges only. Press harder on lines that are close or in shadow and keep the rest light.",
-      "head": "Place eyes, nose and mouth on the axes, then go over the edge. Press harder on lines in shadow and keep the lit side soft.",
-      "creature": "Join the volumes with one continuous line. Press harder under the belly and where forms overlap.",
-      "figure": "Join the volumes with one continuous line. Where one muscle covers another, let one line pass in front of the other.",
-      "hand": "Join the segments with a single line and add only the creases of the knuckles and palm."
-    },
-    "shadow": {
-      "title": "Light and shadow",
-      "text": "There are only two tones. Fill the whole dark area with one even gray, without separating the object's shadow from the one it casts."
-    },
-    "values": {
-      "title": "Values",
-      "text": "Now there are four tones. Leave the paper for the lightest, add the middle grays and save the darkest for last."
-    },
-    "finish": {
-      "title": "Finish",
-      "text": "This is the complete model. Soften the transitions, add contrast where you want attention and erase the guide lines."
-    },
-    "skeleton": {
-      "title": "Skeleton",
-      "text": "Draw only the red lines and mark a dot at each joint. This sets the pose and the proportions.",
-      "figure": "Draw the line of the back first, then the tilt of shoulders and hips. Add arms and legs as lines. The figure is about seven and a half heads tall.",
-      "hand": "From the wrist, fan out four lines to the knuckles and follow each finger with its three segments. The thumb starts lower down.",
-      "creature": "Draw the spine from head to tail and hang the legs from it. Look at where each joint bends."
-    },
-    "volumes": {
-      "title": "Volumes",
-      "text": "Wrap each segment in a simple form: ovals and cylinders.",
-      "head": "Draw a sphere for the skull and hang a narrower oval from it for the face. No eyes or mouth yet.",
-      "figure": "Turn the chest and the hips into two ovals and join them at the waist. Arms and legs are tapering cylinders.",
-      "hand": "The palm is a rounded box. Each finger segment is a short cylinder and the base of the thumb is an oval.",
-      "creature": "Place a large oval for the chest and another for the hips. Join them with the belly, then add head and legs as simple forms."
-    },
-    "axes": {
-      "title": "Axes of the face",
-      "text": "Mark the centre line and the horizontal guides. The eyes sit halfway up, and brows, nose and chin are about evenly spaced. Curve the lines around the head."
-    },
-    "planes": {
-      "title": "Planes",
-      "text": "Simplify the face into planes: forehead, sides, cheekbones and jaw. Each change of direction is a change of tone."
-    }
+    "preparing": "Preparing the model…"
   }
 }

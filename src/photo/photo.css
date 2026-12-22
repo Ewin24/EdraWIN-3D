@@ -1,12 +1,9 @@
-.photo-stage { position: fixed; inset: 0; right: 320px; z-index: 3; box-sizing: border-box; padding: 12px; background: #fff; }
-.photo-stage svg { display: block; width: 100%; height: 100%; }
+.photo-stage { position: fixed; inset: 0; right: 340px; z-index: 3; background: #fff; }
+.photo-stage img { display: block; width: 100%; height: 100%; }
 .photo-stage ~ .guide { z-index: 3; }
-.photo-grid { fill: none; stroke: rgba(220, 0, 0, 0.55); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .photo-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px 8px; margin: 8px 0; padding: 0; list-style: none; }
 .photo-palette li { display: flex; gap: 6px; align-items: center; }
 .photo-palette span { width: 22px; height: 22px; border: 1px solid #777; border-radius: 4px; }
 @media (max-width: 767px) {
-  .photo-stage { right: 0; bottom: 230px; padding: 6px; }
-  /* The photo card is taller than the sheet: keep back/next in sight while it scrolls. */
-  .photo-stage ~ .guide > .row:last-child { position: sticky; bottom: -10px; margin: 0 -14px; padding: 6px 14px; background: #fff; }
+  .photo-stage { right: 0; bottom: 42dvh; }
 }

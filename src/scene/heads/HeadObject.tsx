@@ -1,13 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type * as THREE from 'three';
 import { Line } from '@react-three/drei';
-import type { SceneObject } from '../../state/scene';
+import type { SceneObject, Vec3 } from '../../state/scene';
 import { EXPRESSIONS, headParamsFrom, type HeadParams } from '../../generators/heads/head';
 import { unpack } from '../../generators/sculpt/pack';
 import { sculptAsync } from '../../workers/sculpt';
 import { useSculpt } from '../useSculpt';
 import { SceneMaterial } from '../../render-modes';
 import { Placed } from '../Placed';
+import { useStrokes } from '../useStrokes';
 
 const COLORS = { circle: '#ff5555', midline: '#55aaff', browLine: '#ffcc33', eyeLine: '#ff8833', noseLine: '#55dd77', chinLine: '#cc66ff' } as const;
 
@@ -25,6 +26,13 @@ function Influences({ geometry, weights }: { geometry: THREE.BufferGeometry; wei
     if (mesh) mesh.morphTargetInfluences = weights;
   }, [geometry, weights]);
   return <group ref={ref} />;
+}
+
+function Guides({ guides }: { guides: Record<keyof typeof COLORS, Vec3[]> }) {
+  const keys = Object.keys(guides) as (keyof typeof COLORS)[];
+  const shown = useStrokes(keys.length);
+  // The circle is inside the skull; the others lie on the skin, and seeing their far side would only confuse.
+  return keys.slice(0, shown).map((k) => <Line key={k} points={guides[k]} color={COLORS[k]} lineWidth={3} depthTest={k !== 'circle'} renderOrder={10} />);
 }
 
 export function HeadObject({ o }: { o: SceneObject }) {
@@ -54,9 +62,7 @@ export function HeadObject({ o }: { o: SceneObject }) {
       {guides && (
         // Guides live in a sibling group with the same transform.
         <group position={position} rotation={rotation} scale={scale}>
-          {(Object.keys(guides) as (keyof typeof guides)[]).map((k) => (
-            <Line key={k} points={guides[k]} color={COLORS[k]} lineWidth={2.5} depthTest={false} renderOrder={10} />
-          ))}
+          <Guides guides={guides} />
         </group>
       )}
     </>

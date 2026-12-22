@@ -1,9 +1,9 @@
 {
   "start": {
     "title": "¿Qué quieres dibujar hoy?",
-    "intro": "Elige un tema o usa tu propia imagen. Te guiamos paso a paso.",
+    "intro": "Elige un tema o usa tu propia imagen. Te guiamos paso a paso. ¿Primera vez? Empieza por Formas básicas.",
     "gallery": "Galería",
-    "galleryIntro": "Escenas elegidas, con la luz y el encuadre listos.",
+    "galleryIntro": "Escenas elegidas, de la más fácil a la más difícil.",
     "free": "Explorar por mi cuenta",
     "current": "Guía con mi escena actual",
     "open": "Dibujar paso a paso",
@@ -20,7 +20,15 @@
     },
     "image": "Usar mi imagen",
     "imageHint": "Una foto de lo que sea: también puedes soltarla aquí o pegarla. Se analiza en tu equipo y no se sube a ningún sitio.",
-    "analysing": "Analizando la imagen…"
+    "analysing": "Analizando la imagen…",
+    "resume": "Seguir donde lo dejé",
+    "resumeInfo": "{{title}}, paso {{n}}",
+    "level": {
+      "1": "Fácil",
+      "2": "Medio",
+      "3": "Difícil"
+    },
+    "done": "Terminado"
   },
   "gallery": {
     "firstSolids": "Primeros volúmenes",
@@ -47,64 +55,250 @@
   "guide": {
     "label": "Guía de dibujo",
     "count": "Paso {{n}} de {{total}}:",
-    "progress": "Avance de la guía",
     "back": "Anterior",
     "next": "Siguiente",
     "done": "Terminar",
     "exit": "Salir de la guía",
     "another": "Otro modelo",
-    "frame": {
-      "title": "Encaja",
-      "text": "Dibuja la misma cuadrícula de 3×3, muy suave, en tu papel. Marca dónde empieza y termina el modelo: arriba, abajo, izquierda y derecha.",
-      "landscape": "Dibuja la misma cuadrícula de 3×3, muy suave, en tu papel. Traza primero la línea de horizonte y ubica las masas más grandes."
+    "paper": "Dibuja en tu papel un marco de {{w}} × {{h}} cm, a lápiz muy suave, y divídelo en 3 columnas y 3 filas.",
+    "minutes": "Unos {{n}} min.",
+    "progress": "Pasos",
+    "check": "Comprueba",
+    "avoid": "Error común",
+    "grid": "Cuadrícula",
+    "peek": "Ver el resultado final",
+    "move": "Mover la vista",
+    "moveHint": "Gira el modelo hasta la vista que quieras y desmarca la casilla. No la cambies después de empezar.",
+    "replay": "Repetir los trazos",
+    "cells": "Cuadros de la cuadrícula",
+    "zoomIn": "Ampliar el cuadro {{cell}}",
+    "zoomOut": "Salir del cuadro {{cell}}",
+    "zoomBack": "volver",
+    "compare": {
+      "open": "Comparar con mi dibujo",
+      "title": "Tu dibujo encima",
+      "help": "Arrástralo y ajusta el tamaño hasta que coincidan los marcos. La foto no sale de tu equipo.",
+      "opacity": "Opacidad (%)",
+      "size": "Tamaño (%)",
+      "turn": "Giro (°)",
+      "close": "Quitar mi dibujo",
+      "alt": "Foto de tu dibujo"
     },
-    "build": {
-      "title": "Construye",
-      "text": "Dibuja cada volumen como si fuera transparente. Usa los ejes y las elipses para darle profundidad.",
-      "landscape": "El gris se aclara con la distancia. Agrupa las formas en primer plano, plano medio y fondo, sin detalles."
+    "step": {
+      "frame": {
+        "title": "Encaja",
+        "why": "Primero decides cuánto espacio ocupa el modelo en el papel.",
+        "do": [
+          "Busca los cuadros que toca el modelo y marca sus cuatro límites: arriba, abajo, izquierda y derecha.",
+          "Une las marcas con unas pocas líneas rectas, como una caja que lo envuelve."
+        ],
+        "check": "El alto y el ancho de tu caja ocupan los mismos cuadros que en la pantalla.",
+        "avoid": "Empezar por un detalle, como un ojo o una mano, y quedarse sin papel.",
+        "landscape": {
+          "do": [
+            "Traza la línea del horizonte (verde en la pantalla) a la misma altura dentro de su cuadro.",
+            "Marca dónde empieza y termina cada masa grande: agua, colinas y grupos de árboles."
+          ]
+        }
+      },
+      "build": {
+        "title": "Construye",
+        "why": "Las formas simples te dan el volumen antes que el detalle.",
+        "do": [
+          "Dibuja cada volumen completo, también la parte que no se ve, como si fuera de vidrio.",
+          "Traza el eje de cada forma y las elipses de arriba y de abajo.",
+          "Comprueba qué forma tapa a cuál y borra lo que queda detrás."
+        ],
+        "check": "Las elipses son redondeadas en los extremos y la de abajo se ve un poco más abierta que la de arriba.",
+        "avoid": "Terminar las elipses en punta o dejar plana la base de un cilindro.",
+        "landscape": {
+          "title": "Planos de distancia",
+          "why": "Separar cerca, medio y lejos crea la profundidad.",
+          "do": [
+            "Dibuja la silueta de lo más lejano, lo más claro, con una línea muy suave.",
+            "Añade el plano medio y después el primer plano, cada uno por delante del anterior.",
+            "Agrupa los árboles en manchas: todavía no dibujes hojas ni ventanas."
+          ],
+          "check": "Puedes contar tres planos, y el de adelante es el más grande.",
+          "avoid": "Dibujar cada árbol por separado y perder las formas grandes."
+        }
+      },
+      "skeleton": {
+        "title": "Esqueleto",
+        "why": "Las líneas rojas fijan la pose y las proporciones.",
+        "do": [
+          "Traza la línea principal del cuerpo de un solo gesto.",
+          "Marca un punto en cada articulación (azul en la pantalla).",
+          "Une los puntos con líneas rectas."
+        ],
+        "check": "Cada articulación cae en el mismo cuadro que en la pantalla.",
+        "avoid": "Apretar el lápiz: estas líneas se borran al final.",
+        "figure": {
+          "do": [
+            "Traza la línea de la cabeza a la cadera de un solo gesto.",
+            "Cruza dos líneas cortas: la de los hombros y la de la cadera. Copia su inclinación.",
+            "Baja las piernas hasta los pies y luego los brazos, con un punto en cada articulación."
+          ]
+        },
+        "hand": {
+          "do": [
+            "Marca la muñeca y abre desde ella cuatro líneas hasta los nudillos: forman un arco, no una recta.",
+            "Sigue cada dedo con sus tres tramos, cada uno un poco más corto que el anterior.",
+            "Saca el pulgar desde cerca de la muñeca, hacia un lado."
+          ]
+        },
+        "creature": {
+          "do": [
+            "Traza la línea de la columna, desde la cabeza hasta la cola.",
+            "Marca dónde se unen las patas o las alas al cuerpo.",
+            "Dibuja cada una con sus dobleces y un punto en cada articulación."
+          ]
+        }
+      },
+      "volumes": {
+        "title": "Volúmenes",
+        "why": "Ahora vistes el esqueleto con formas simples.",
+        "do": [
+          "Envuelve las partes más grandes con óvalos.",
+          "Convierte los tramos largos en cilindros que se afinan.",
+          "Añade las partes pequeñas al final."
+        ],
+        "check": "Si borras las líneas del esqueleto, la pose se sigue entendiendo.",
+        "avoid": "Dibujar todos los tramos con el mismo grosor.",
+        "head": {
+          "do": [
+            "Dibuja un círculo grande para el cráneo.",
+            "Cuelga de él un óvalo más estrecho para la cara: baja hasta el mentón.",
+            "Añade el cuello como un cilindro un poco inclinado hacia delante."
+          ],
+          "why": "La cabeza empieza con dos formas: el cráneo y la cara.",
+          "check": "El cráneo es la forma más grande y la cara cuelga de su parte delantera.",
+          "avoid": "Dibujar la cabeza como un solo óvalo y dejar el cráneo pequeño."
+        },
+        "figure": {
+          "do": [
+            "Dibuja un óvalo para el pecho y otro más corto para la cadera, con la inclinación que ya marcaste.",
+            "Une los dos con la cintura y pon la cabeza sobre el cuello.",
+            "Convierte brazos y piernas en cilindros que se afinan hacia las manos y los pies."
+          ]
+        },
+        "hand": {
+          "do": [
+            "Dibuja la palma como una caja de esquinas redondas.",
+            "Añade un óvalo en la base del pulgar.",
+            "Haz de cada tramo de dedo un cilindro corto."
+          ]
+        },
+        "creature": {
+          "do": [
+            "Dibuja el óvalo más grande para el pecho.",
+            "Añade el resto del cuerpo y une las dos partes con una curva suave.",
+            "Pon la cabeza y las patas, las alas o las aletas con formas simples."
+          ]
+        }
+      },
+      "axes": {
+        "title": "Ejes de la cara",
+        "why": "Estas líneas te dicen dónde va cada rasgo.",
+        "do": [
+          "Traza la línea media (azul): marca hacia dónde mira la cara.",
+          "Cruza la línea de los ojos (naranja) a la mitad del alto de la cabeza y la de las cejas (amarilla) justo encima.",
+          "Añade la base de la nariz (verde) y el mentón (morado)."
+        ],
+        "check": "Las líneas se curvan alrededor de la cabeza, como cintas sobre una pelota. El óvalo rojo es el cráneo visto de lado.",
+        "avoid": "Poner los ojos demasiado arriba: van a media altura, contando el cráneo."
+      },
+      "planes": {
+        "title": "Planos",
+        "why": "Una cara es más fácil de sombrear si la piensas como una caja tallada.",
+        "do": [
+          "Separa el frente de la cara de los costados con una línea desde la sien hasta el mentón.",
+          "Marca la nariz como una cuña con cuatro caras: frente, dos lados y base.",
+          "Hunde las cuencas de los ojos y marca los pómulos."
+        ],
+        "check": "Puedes señalar qué planos miran a la luz y cuáles no.",
+        "avoid": "Copiar cada faceta: bastan los planos grandes."
+      },
+      "contour": {
+        "title": "Contorno",
+        "why": "Encima de la construcción va la línea definitiva.",
+        "do": [
+          "Recorre el borde de fuera con trazos largos, sin repasar muchas veces.",
+          "Marca más la línea donde una forma tapa a otra y en el lado de la sombra.",
+          "Borra con cuidado las líneas de construcción."
+        ],
+        "check": "Aléjate un metro: la silueta sola ya se reconoce.",
+        "avoid": "Hacer toda la línea igual de gruesa.",
+        "head": {
+          "do": [
+            "Dibuja el borde de la cara y del pelo como una sola forma.",
+            "Coloca los ojos sobre su línea, la nariz y la boca. Entre los dos ojos cabe otro ojo.",
+            "Marca más el párpado de arriba y la línea entre los labios, y suaviza el resto."
+          ]
+        },
+        "figure": {
+          "do": [
+            "Recorre el borde con trazos largos, de una articulación a la siguiente.",
+            "Donde una forma tapa a otra, haz que una línea pase por delante.",
+            "Dibuja manos y pies como formas simples, sin contar dedos."
+          ]
+        },
+        "hand": {
+          "do": [
+            "Recorre cada dedo de la base a la punta con trazos largos.",
+            "Marca los pliegues de los nudillos y de la palma con líneas cortas.",
+            "Refuerza la línea donde un dedo tapa a otro."
+          ]
+        },
+        "creature": {
+          "do": [
+            "Une los volúmenes con una línea continua, de la cabeza a la cola.",
+            "Marca más la línea bajo el vientre y donde una pata tapa a otra.",
+            "Añade el ojo, la nariz o el pico y los pies."
+          ]
+        },
+        "landscape": {
+          "do": [
+            "Repasa el primer plano con línea firme.",
+            "Deja más suave el plano medio y casi invisible lo lejano.",
+            "Sugiere las copas de los árboles con una línea ondulada, sin hojas."
+          ]
+        }
+      },
+      "shadow": {
+        "title": "Luz y sombra",
+        "why": "Con solo dos tonos el dibujo ya tiene volumen.",
+        "do": [
+          "Dibuja muy suave el borde de cada mancha negra que ves en la pantalla.",
+          "Rellena todas las manchas con el mismo gris y con trazos en una sola dirección.",
+          "Deja el resto del papel en blanco."
+        ],
+        "check": "Entrecierra los ojos: tu dibujo y la pantalla muestran las mismas manchas.",
+        "avoid": "Usar varios grises ahora: eso viene en el paso siguiente."
+      },
+      "values": {
+        "title": "Valores",
+        "why": "Los grises intermedios hacen que las formas giren.",
+        "do": [
+          "Deja blanco lo más claro y cubre todo lo demás con un gris suave.",
+          "Pasa otra capa sobre los dos tonos más oscuros.",
+          "Refuerza solo las zonas negras."
+        ],
+        "check": "Puedes señalar cuatro tonos distintos y el más oscuro ocupa poco espacio.",
+        "avoid": "Empezar por el negro: es fácil oscurecer y difícil aclarar."
+      },
+      "finish": {
+        "title": "Acabado",
+        "why": "Unos pocos toques dirigen la mirada.",
+        "do": [
+          "Suaviza el paso entre tonos en las formas redondas y deja duros los bordes de las sombras proyectadas.",
+          "Elige un punto de atención y pon ahí el contraste más fuerte.",
+          "Aclara los brillos con la goma y firma tu dibujo."
+        ],
+        "check": "Haz una foto a tu dibujo y compárala aquí abajo con el modelo.",
+        "avoid": "Difuminar todo con el dedo: el dibujo pierde fuerza."
+      }
     },
-    "contour": {
-      "title": "Contorno",
-      "text": "Repasa solo el borde de las formas. Marca más las líneas que están cerca o en sombra y deja suaves las demás.",
-      "head": "Encaja ojos, nariz y boca sobre los ejes y luego repasa el borde. Marca más las líneas en sombra y deja suave el lado de la luz.",
-      "creature": "Une los volúmenes con una sola línea continua. Marca más la línea bajo el vientre y donde las formas se tapan.",
-      "figure": "Une los volúmenes con una línea continua. Donde un músculo tapa a otro, deja que una línea pase por delante de la otra.",
-      "hand": "Une los tramos con una sola línea y añade solo los pliegues de los nudillos y la palma."
-    },
-    "shadow": {
-      "title": "Luz y sombra",
-      "text": "Hay solo dos tonos. Rellena toda la zona oscura con un gris parejo, sin separar la sombra del objeto de la que proyecta."
-    },
-    "values": {
-      "title": "Valores",
-      "text": "Ahora hay cuatro tonos. Deja el papel para lo más claro, añade los grises medios y reserva lo más oscuro para el final."
-    },
-    "finish": {
-      "title": "Acabado",
-      "text": "Este es el modelo completo. Suaviza las transiciones, refuerza el contraste donde quieras la atención y borra las líneas de apoyo."
-    },
-    "skeleton": {
-      "title": "Esqueleto",
-      "text": "Traza solo las líneas rojas y marca un punto en cada articulación. Con esto fijas la pose y las proporciones.",
-      "figure": "Dibuja primero la línea de la espalda y la inclinación de hombros y caderas. Añade brazos y piernas como líneas. La figura mide unas siete cabezas y media.",
-      "hand": "Desde la muñeca, abre un abanico de cuatro líneas hasta los nudillos y sigue cada dedo con sus tres tramos. El pulgar sale de más abajo.",
-      "creature": "Traza la columna desde la cabeza hasta la cola y cuelga de ella las patas. Fíjate dónde dobla cada articulación."
-    },
-    "volumes": {
-      "title": "Volúmenes",
-      "text": "Envuelve cada tramo con una forma simple: óvalos y cilindros.",
-      "head": "Dibuja una esfera para el cráneo y cuelga de ella un óvalo más estrecho para la cara. Todavía sin ojos ni boca.",
-      "figure": "Convierte el pecho y la cadera en dos óvalos y une ambos con la cintura. Brazos y piernas son cilindros que se afinan.",
-      "hand": "La palma es una caja redondeada. Cada tramo de dedo es un cilindro corto y la base del pulgar, un óvalo.",
-      "creature": "Pon un óvalo grande en el pecho y otro en la cadera. Une ambos con el vientre y añade cabeza y patas con formas simples."
-    },
-    "axes": {
-      "title": "Ejes de la cara",
-      "text": "Marca la línea media y las guías horizontales. Los ojos van a media altura, y entre cejas, nariz y mentón hay distancias parecidas. Curva las líneas alrededor de la cabeza."
-    },
-    "planes": {
-      "title": "Planos",
-      "text": "Simplifica la cara en planos: frente, costados, pómulos y mandíbula. Cada cambio de dirección es un cambio de tono."
-    }
+    "preparing": "Preparando el modelo…"
   }
 }

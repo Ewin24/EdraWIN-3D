@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGuideStore } from './guideStore';
-import { COVER, GALLERY } from './gallery';
+import { COVER, GALLERY, KIND_LEVEL, type Level } from './gallery';
 import { SUBJECT_KINDS, randomSeed } from './subjects';
 import { usePhotoStore } from '../photo/photoStore';
 
-function Card({ image, label, onClick, disabled }: { image: string; label: string; onClick: () => void; disabled: boolean }) {
+function Card({ image, label, level, done, onClick, disabled }: { image: string; label: string; level: Level; done: boolean; onClick: () => void; disabled: boolean }) {
+  const { t } = useTranslation();
   return (
     <button type="button" className="card" onClick={onClick} disabled={disabled}>
       <img src={`/gallery/${image}.jpg`} alt="" width={240} height={180} loading="lazy" />
       <span>{label}</span>
+      <small>{t(`start.level.${level}`)}{done && ` · ✓ ${t('start.done')}`}</small>
     </button>
   );
 }
@@ -17,7 +19,7 @@ function Card({ image, label, onClick, disabled }: { image: string; label: strin
 /** First screen: one click on a subject creates the scene and starts the step-by-step guide. */
 export function StartDialog() {
   const { t } = useTranslation();
-  const { loading, failed, start, closeStart } = useGuideStore();
+  const { loading, failed, start, closeStart, resume, last, done } = useGuideStore();
   const photo = usePhotoStore();
   const busy = loading || photo.loading;
   const ref = useRef<HTMLDialogElement>(null);
@@ -47,6 +49,11 @@ export function StartDialog() {
     >
       <h2 id="start-title">{t('start.title')}</h2>
       <p>{t('start.intro')}</p>
+      {last && (
+        <button type="button" className="primary resume" disabled={busy} onClick={() => void resume()}>
+          {t('start.resume')}: {t('start.resumeInfo', { title: t([`gallery.${last.id}`, `start.kind.${last.id}`]), n: last.step + 1 })}
+        </button>
+      )}
       <div className="own-image">
         <label className="primary file">
           {t('start.image')}
@@ -64,14 +71,14 @@ export function StartDialog() {
       </div>
       <div className="cards">
         {SUBJECT_KINDS.map((kind) => (
-          <Card key={kind} image={COVER[kind]!} label={t(`start.kind.${kind}`)} disabled={busy} onClick={() => void start({ kind, seed: randomSeed() })} />
+          <Card key={kind} image={COVER[kind]!} label={t(`start.kind.${kind}`)} level={KIND_LEVEL[kind]} done={done.includes(kind)} disabled={busy} onClick={() => void start({ kind, seed: randomSeed() })} />
         ))}
       </div>
       <h3>{t('start.gallery')}</h3>
       <p>{t('start.galleryIntro')}</p>
       <div className="cards">
-        {GALLERY.map(({ id, spec }) => (
-          <Card key={id} image={id} label={t(`gallery.${id}`)} disabled={busy} onClick={() => void start(spec)} />
+        {GALLERY.map(({ id, level, spec }) => (
+          <Card key={id} image={id} label={t(`gallery.${id}`)} level={level} done={done.includes(id)} disabled={busy} onClick={() => void start(spec, id)} />
         ))}
       </div>
       <div className="row start-actions">

@@ -5,6 +5,7 @@ A browser app for drawing practice: build or generate a 3D scene, light it, and 
 ## Features
 
 - **Start screen and guides:** pick a subject or a gallery scene and get a step-by-step drawing guide with its own stages (a head goes from skull ball to axes, planes, contour and values; a figure from skeleton to volumes). The menu comes back when a guide ends and is always one click away.
+- **Made for drawing on paper:** every step has two to four short tasks to tick off, a self-check, the usual mistake and a rough time. The reference sits in a frame with the proportions of your sheet and a labelled 3x3 grid; the view stays locked, and touching a square enlarges it. Skeletons and face axes are drawn stroke by stroke. You can peek at the finished model, lay a photo of your own drawing over it to compare (it never leaves the device), and continue later where you left off.
 - **Your own image:** pick, drop or paste any picture and it becomes eight steps, from big masses to contour, values, base colors with a palette, and finish. It is analysed in the browser and never uploaded.
 - **Subjects:** primitives with editable parameters, plane cuts, noise-deformed organic and lathe shapes, preset compositions, sculpted heads with hair, Loomis guides and expressions, posed human figures and hands, animals (dog, cat, horse, bird, fish), invented creatures, terrain presets and seeded random worlds (also blocky). The same seed gives the same scene.
 - **Lighting:** directional light with a drag pad and highlight placement, point, spot and rim lights, presets, day/night cycle, HDRI environments.
@@ -61,6 +62,7 @@ Optional settings:
 | `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` | Redo |
 | `W` / `E` / `R` | Move / rotate / scale the selected object |
 | `M` | Mirror the view |
+| `←` / `→` | Previous / next step of the guide |
 
 ## License
 

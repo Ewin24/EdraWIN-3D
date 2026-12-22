@@ -1,15 +1,18 @@
 import { create } from 'zustand';
 import { useSceneStore } from '../state/store';
-import type { Scene } from '../state/scene';
+import type { Scene, Vec3 } from '../state/scene';
 import { liveScene } from '../scene/capture';
 import { usePracticeStore } from '../practice/practiceStore';
 import { useUiStore } from '../ui/uiStore';
-import { familyOf, stepsFor, withStep, type StepId } from './steps';
+import { aspectFor, familyOf, stepsFor, withStep, type StepId } from './steps';
 import type { SubjectSpec } from './subjects';
 
 type Active = {
   step: number;
   steps: StepId[];
+  id: string; // gallery entry or kind of subject
+  aspect: number; // width / height of the paper frame
+  peeking: boolean; // showing the finished model for a moment
   base: Scene; // the scene with its own look, restored on exit
   spec: SubjectSpec | null; // null = guide over the user's own scene
   history: number; // undo steps that existed when the guide started
@@ -20,9 +23,14 @@ type GuideState = {
   loading: boolean;
   failed: boolean;
   active: Active | null;
+  last: Saved | null;
+  done: string[];
   openStart: () => void;
   closeStart: () => void;
-  start: (spec: SubjectSpec | null) => Promise<void>;
+  start: (spec: SubjectSpec | null, id?: string, from?: Saved) => Promise<void>;
+  resume: () => Promise<void>;
+  peek: (on: boolean) => void;
+  finish: () => void;
   goTo: (step: number) => void;
   exit: () => void;
 };
@@ -43,18 +51,34 @@ function applyLook({ base, history }: Active, step: StepId | null) {
   }));
 }
 
-/** The guide card takes the bottom of small screens; keep in sync with `.guide` in index.css. */
-const CARD_H = 230;
-
-/** Steps back on portrait viewports so the sides of the subject are not cut off. Landscapes fill any frame. */
-function fitViewport(scene: Scene): Scene {
-  const { innerWidth: w, innerHeight: h } = window;
-  const aspect = w < 768 ? w / Math.max(1, h - CARD_H) : (w - 320) / h;
-  if (aspect >= 1.3 || familyOf(scene) === 'landscape') return scene;
-  const { position: p, target: t } = scene.camera;
-  const k = Math.min(3, 1.3 / aspect);
-  return { ...scene, camera: { ...scene.camera, position: [t[0] + (p[0] - t[0]) * k, t[1] + (p[1] - t[1]) * k, t[2] + (p[2] - t[2]) * k] } };
+/** Last unfinished guide and the subjects already finished, kept in this browser only. */
+type Saved = { id: string; spec: SubjectSpec; step: number; position: Vec3; target: Vec3 };
+const SAVED = 'guide-last', DONE = 'guide-done';
+function read<T>(key: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null') as T | null;
+  } catch {
+    return null; // storage blocked or damaged: the guide works without it
+  }
 }
+function write(key: string, value: unknown) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Nothing to do: only the convenience is lost.
+  }
+}
+function save({ id, spec, step }: Active): Saved | null {
+  if (!spec) return null;
+  const { position, target } = liveScene().camera;
+  const last = { id, spec, step, position, target };
+  write(SAVED, last);
+  return last;
+}
+const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const valid = (v: Saved | null): Saved | null =>
+  v && typeof v.spec?.kind === 'string' && Number.isInteger(v.step) && [v.position, v.target].every((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite)) ? v : null;
 
 let request = 0;
 
@@ -64,18 +88,20 @@ export const useGuideStore = create<GuideState>((set, get) => ({
   loading: false,
   failed: false,
   active: null,
+  last: valid(read<Saved>(SAVED)),
+  done: list(read(DONE)),
   openStart: () => set({ startOpen: true, failed: false }),
   closeStart: () => {
     request++; // a subject still being generated must not replace the scene later
     set({ startOpen: false, loading: false });
   },
-  start: async (spec) => {
+  start: async (spec, subject = spec?.kind ?? '', from) => {
     const id = ++request;
     set({ loading: true, failed: false });
     let base: Scene;
     try {
       // Loaded on demand: the generators are not part of the initial bundle.
-      base = spec ? await (await import('./subjects')).buildSubject(spec).then(fitViewport) : liveScene();
+      base = spec ? await (await import('./subjects')).buildSubject(spec) : liveScene();
     } catch {
       if (id === request) set({ loading: false, failed: true });
       return;
@@ -84,24 +110,54 @@ export const useGuideStore = create<GuideState>((set, get) => ({
     const panelWasOpen = get().active?.panelWasOpen ?? useUiStore.getState().panelOpen;
     if (!spec) get().exit();
     if (!spec) base = liveScene();
+    if (from) base = { ...base, camera: { ...base.camera, position: from.position, target: from.target } };
     usePracticeStore.getState().stop();
     useSceneStore.getState().setScene(base);
     useSceneStore.getState().select(null);
-    const active: Active = { step: 0, steps: stepsFor(familyOf(base)), base, spec, history: temporal.getState().pastStates.length, panelWasOpen };
-    applyLook(active, active.steps[0]);
+    const family = familyOf(base), steps = stepsFor(family);
+    const step = from && steps[from.step] ? from.step : 0;
+    const active: Active = { step, steps, id: subject, aspect: aspectFor(family), peeking: false, base, spec, history: temporal.getState().pastStates.length, panelWasOpen };
+    applyLook(active, steps[step]);
     useUiStore.getState().set({ panelOpen: false });
     set({ active, startOpen: false, loading: false });
+    if (spec) {
+      const { position, target } = base.camera; // the live camera still shows the previous scene
+      const last = { id: subject, spec, step, position, target };
+      write(SAVED, last);
+      set({ last });
+    }
   },
   goTo: (step) => {
     const { active } = get();
     if (!active?.steps[step]) return;
     applyLook(active, active.steps[step]);
-    set({ active: { ...active, step } });
+    const next = { ...active, step, peeking: false };
+    set({ active: next, last: save(next) ?? get().last });
+  },
+  resume: async () => {
+    const { last } = get();
+    if (last) await get().start(last.spec, last.id, last);
+  },
+  peek: (on) => {
+    const { active } = get();
+    if (!active) return;
+    applyLook(active, on ? 'finish' : active.steps[active.step]);
+    set({ active: { ...active, peeking: on } });
+  },
+  finish: () => {
+    const { active, done } = get();
+    if (!active) return;
+    get().exit();
+    if (!active.id) return;
+    const all = [...new Set([...done, active.id])];
+    write(DONE, all);
+    write(SAVED, null);
+    set({ done: all, last: null });
   },
   exit: () => {
     const { active } = get();
     if (!active) return;
-    set({ active: null });
+    set({ active: null, last: save(active) ?? get().last });
     applyLook(active, null);
     useUiStore.getState().set({ panelOpen: active.panelWasOpen });
   },

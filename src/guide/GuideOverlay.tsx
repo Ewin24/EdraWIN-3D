@@ -1,31 +1,46 @@
 import { useTranslation } from 'react-i18next';
+import { Check } from '../ui/controls';
 import { useGuideStore } from './guideStore';
-import { familyOf } from './steps';
+import { MINUTES, familyOf } from './steps';
 import { StepCard } from './StepCard';
+import { paperSize, useStage } from './stageStore';
 import { randomSeed } from './subjects';
+import { useStepText } from './useStepText';
 
 /** Card with the current drawing step. The viewport shows only what that step asks to draw. */
 export function GuideOverlay() {
   const { t } = useTranslation();
-  const { active, loading, goTo, exit, start, openStart } = useGuideStore();
+  const { active, loading, goTo, exit, start, openStart, peek, finish } = useGuideStore();
+  const { moving, set, playAgain } = useStage();
+  const stepText = useStepText('guide.step');
   if (!active) return null;
-  const { step, steps, spec, base } = active;
+  const { step, steps, spec, base, aspect, peeking } = active;
+  const id = steps[step];
   return (
     <StepCard
       session={base}
       step={step}
-      total={steps.length}
-      title={t(`guide.${steps[step]}.title`)}
-      text={t([`guide.${steps[step]}.${familyOf(base)}`, `guide.${steps[step]}.text`])}
+      titles={steps.map((s) => t(`guide.step.${s}.title`))}
+      text={stepText(id, familyOf(base), step === 0 ? paperSize(aspect) : undefined)}
+      minutes={MINUTES[id]}
       onStep={goTo}
       onExit={() => {
         exit();
         openStart(); // ready to pick something else
       }}
-      actions={
-        spec && (
-          <button type="button" disabled={loading} onClick={() => void start({ kind: spec.kind, seed: randomSeed() })}>{t('guide.another')}</button>
-        )
+      onFinish={() => {
+        finish();
+        openStart();
+      }}
+      peeking={peeking}
+      onPeek={peek}
+      tools={
+        <>
+          <Check label={t('guide.move')} checked={moving} onChange={(v) => set({ moving: v, cell: null })} />
+          {moving && <p className="hint">{t('guide.moveHint')}</p>}
+          {(id === 'skeleton' || id === 'axes') && <button type="button" onClick={playAgain}>{t('guide.replay')}</button>}
+          {spec && <button type="button" disabled={loading} onClick={() => void start({ kind: spec.kind, seed: randomSeed() })}>{t('guide.another')}</button>}
+        </>
       }
     />
   );

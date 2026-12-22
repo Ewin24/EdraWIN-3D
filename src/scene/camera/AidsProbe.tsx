@@ -19,18 +19,26 @@ export function AidsProbe() {
     };
   }, [gl, section.enabled, section.axis, section.offset]);
 
-  useFrame(({ camera, size, controls }) => {
+  useFrame(({ camera: cam, size, controls }) => {
+    const camera = cam as THREE.PerspectiveCamera;
     const t = (controls as unknown as { target?: THREE.Vector3 } | null)?.target;
     if (!t) return;
     const p = camera.position;
     const next = projectAids({
       position: [p.x, p.y, p.z],
       target: [t.x, t.y, t.z],
-      fovDeg: (camera as THREE.PerspectiveCamera).fov,
+      fovDeg: camera.isPerspectiveCamera ? camera.getEffectiveFOV() : 0, // the guide zooms to fit its frame
       w: size.width,
       h: size.height,
-      perspective: (camera as THREE.PerspectiveCamera).isPerspectiveCamera === true,
+      perspective: camera.isPerspectiveCamera === true,
     });
+    if (camera.view?.enabled) {
+      // One grid square enlarged by the guide.
+      const { offsetX, offsetY, width, height } = camera.view;
+      const x = (v: number) => ((v - offsetX) * size.width) / width, y = (v: number) => ((v - offsetY) * size.height) / height;
+      next.horizonY = next.horizonY === null ? null : y(next.horizonY);
+      next.vps = next.vps.map((v) => ({ ...v, x: x(v.x), y: y(v.y) }));
+    }
     const cur = useOverlayStore.getState();
     const same =
       cur.w === size.width && cur.h === size.height && !moved(cur.horizonY, next.horizonY) && cur.vps.length === next.vps.length &&

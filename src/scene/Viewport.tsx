@@ -11,6 +11,7 @@ import { useUiStore } from '../ui/uiStore';
 import { CameraRig } from './camera/CameraRig';
 import { Objects } from './Objects';
 import { capture } from './capture';
+import { GuideCamera } from '../guide/GuideCamera';
 import { EnvironmentLayer } from '../environment/EnvironmentLayer';
 
 function CaptureRef() {
@@ -63,6 +64,7 @@ export function Viewport() {
       {colorMode && <color attach="background" args={[background]} />}
       <CaptureRef />
       <CameraRig />
+      <GuideCamera />
       <Lights />
       <EnvironmentLayer />
       <Ground />
