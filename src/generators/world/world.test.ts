@@ -153,4 +153,16 @@ describe('suggestComposition', () => {
       expect(suggestComposition(d, P)).toEqual(c);
     }
   });
+
+  it('sees the aim point without terrain in the way, from above the treetops', () => {
+    for (let s = 1; s <= 10; s++) {
+      const d = generateWorld(s, P);
+      const { position: e, target: t } = suggestComposition(d, P);
+      expect(e[1] - Math.max(0, heightAt(d, e[0], e[2]))).toBeGreaterThan(9);
+      for (let u = 0; u < 0.6; u += 0.05) {
+        const [x, y, z] = e.map((v, i) => v + (t[i] - v) * u);
+        expect(y).toBeGreaterThan(Math.max(0, heightAt(d, x, z)) + 1);
+      }
+    }
+  });
 });
