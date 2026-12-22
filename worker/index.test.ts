@@ -54,4 +54,34 @@ describe('worker', () => {
     expect(g.status).toBe(503);
     expect(g.headers.get('x-content-type-options')).toBe('nosniff');
   });
+  it('rate limits creation by client IP and stores nothing when exceeded', async () => {
+    const keys: string[] = [];
+    const writes: string[] = [];
+    const env: Env = {
+      SCENES: { get: async () => null, put: async (k) => void writes.push(k) },
+      SCENES_LIMITER: { limit: async ({ key }) => (keys.push(key), { success: false }) },
+    };
+    const init = { method: 'POST', body: JSON.stringify(defaultScene()), headers: { 'cf-connecting-ip': '203.0.113.7' } };
+    const r = await call('/api/scenes', init, env);
+    expect(r.status).toBe(429);
+    expect(await r.json()).toEqual({ error: 'rate_limited' });
+    expect(keys).toEqual(['203.0.113.7']);
+    expect(writes).toEqual([]);
+  });
+  it('creates when the limiter allows, is missing, or throws', async () => {
+    const boom = async () => {
+      throw new Error('limiter down');
+    };
+    for (const SCENES_LIMITER of [{ limit: async () => ({ success: true }) }, undefined, { limit: boom }]) {
+      const r = await post(JSON.stringify(defaultScene()), { SCENES: mkKv(), SCENES_LIMITER });
+      expect(r.status).toBe(201);
+    }
+  });
+  it('never limits GET', async () => {
+    let calls = 0;
+    const env: Env = { SCENES: mkKv(), SCENES_LIMITER: { limit: async () => (calls++, { success: false }) } };
+    expect((await call('/api/scenes/AAAAAAAA', undefined, env)).status).toBe(404);
+    expect((await call('/api/daily', undefined, env)).status).toBe(200);
+    expect(calls).toBe(0);
+  });
 });
