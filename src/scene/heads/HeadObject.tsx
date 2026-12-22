@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type * as THREE from 'three';
 import { Line } from '@react-three/drei';
 import type { SceneObject } from '../../state/scene';
-import { EXPRESSIONS, buildBustGeometry, buildHeadGeometry, headParamsFrom, loomisGuides, type HeadParams } from '../../generators/heads/head';
+import { EXPRESSIONS, headParamsFrom, type HeadParams } from '../../generators/heads/head';
+import { unpack } from '../../generators/sculpt/pack';
+import { sculptAsync } from '../../workers/sculpt';
+import { useSculpt } from '../useSculpt';
 import { SceneMaterial } from '../../render-modes';
 import { Placed } from '../Placed';
 
-const COLORS = { circle: '#ff5555', midline: '#55aaff', browLine: '#ffcc33', noseLine: '#55dd77', chinLine: '#cc66ff' } as const;
+const COLORS = { circle: '#ff5555', midline: '#55aaff', browLine: '#ffcc33', eyeLine: '#ff8833', noseLine: '#55dd77', chinLine: '#cc66ff' } as const;
 
 /**
  * RF-34: drives the parent mesh's morph influences. The WebGLRenderer picks morph targets up from
@@ -16,7 +19,8 @@ const COLORS = { circle: '#ff5555', midline: '#55aaff', browLine: '#ffcc33', nos
  */
 function Influences({ geometry, weights }: { geometry: THREE.BufferGeometry; weights: number[] }) {
   const ref = useRef<THREE.Group>(null);
-  useEffect(() => {
+  // Layout effect: a frame drawn before the influences exist would crash the renderer.
+  useLayoutEffect(() => {
     const mesh = ref.current?.parent as THREE.Mesh | null | undefined;
     if (mesh) mesh.morphTargetInfluences = weights;
   }, [geometry, weights]);
@@ -27,19 +31,19 @@ export function HeadObject({ o }: { o: SceneObject }) {
   const params = useMemo(() => headParamsFrom(o.params), [o.params]);
   // Expression weights are zeroed in the key so moving a slider never rebuilds the geometry.
   const structural = JSON.stringify({ ...params, smile: 0, anger: 0, surprise: 0 });
-  const base = useMemo(() => JSON.parse(structural) as HeadParams, [structural]);
-  const geometry = useMemo(() => buildHeadGeometry(base), [base]);
-  const bust = useMemo(() => buildBustGeometry(base), [base]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  const data = useSculpt(structural, () => sculptAsync('head', JSON.parse(structural) as HeadParams));
+  const geometry = useMemo(() => data && unpack(data.geometry), [data]);
+  const bust = useMemo(() => data?.bust && unpack(data.bust), [data]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
   useEffect(() => () => bust?.dispose(), [bust]);
-  const guides = useMemo(() => (base.guides ? loomisGuides(base) : null), [base]);
+  const guides = data?.guides;
   const { smile, anger, surprise } = params;
   const weights = useMemo(() => EXPRESSIONS.map((k) => ({ smile, anger, surprise })[k]), [smile, anger, surprise]);
   const { position, rotation, scale } = o.transform;
   return (
     <>
-      <Placed o={o} geometry={geometry}>
-        <Influences geometry={geometry} weights={weights} />
+      <Placed o={o} geometry={geometry} tinted>
+        {geometry && <Influences geometry={geometry} weights={weights} />}
         {bust && (
           // Child of the head mesh: shares its transform and selection; clicks bubble up to the head's handler.
           <mesh geometry={bust} castShadow receiveShadow>
@@ -51,7 +55,7 @@ export function HeadObject({ o }: { o: SceneObject }) {
         // Guides live in a sibling group with the same transform.
         <group position={position} rotation={rotation} scale={scale}>
           {(Object.keys(guides) as (keyof typeof guides)[]).map((k) => (
-            <Line key={k} points={guides[k]} color={COLORS[k]} lineWidth={1.5} depthTest={false} renderOrder={10} />
+            <Line key={k} points={guides[k]} color={COLORS[k]} lineWidth={2.5} depthTest={false} renderOrder={10} />
           ))}
         </group>
       )}

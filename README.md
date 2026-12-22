@@ -4,8 +4,9 @@ A browser app for drawing practice: build or generate a 3D scene, light it, and 
 
 ## Features
 
-- **Start screen and guides:** pick a subject and get a step-by-step drawing guide (next, back, exit), or choose a scene from the curated gallery.
-- **Subjects:** primitives with editable parameters, plane cuts, noise-deformed organic and lathe shapes, preset compositions, heads with Loomis guides and expressions, simple creatures, terrain presets and seeded random worlds (also blocky). The same seed gives the same scene.
+- **Start screen and guides:** pick a subject or a gallery scene and get a step-by-step drawing guide with its own stages (a head goes from skull ball to axes, planes, contour and values; a figure from skeleton to volumes). The menu comes back when a guide ends and is always one click away.
+- **Your own image:** pick, drop or paste any picture and it becomes eight steps, from big masses to contour, values, base colors with a palette, and finish. It is analysed in the browser and never uploaded.
+- **Subjects:** primitives with editable parameters, plane cuts, noise-deformed organic and lathe shapes, preset compositions, sculpted heads with hair, Loomis guides and expressions, posed human figures and hands, animals (dog, cat, horse, bird, fish), invented creatures, terrain presets and seeded random worlds (also blocky). The same seed gives the same scene.
 - **Lighting:** directional light with a drag pad and highlight placement, point, spot and rim lights, presets, day/night cycle, HDRI environments.
 - **Render modes:** PBR, flat grey, tonal values, notan, lines, pencil hatching, charcoal, false colors, wireframe, construction lines, ambient occlusion.
 - **Camera and drawing aids:** quick views, focal length, orthographic, saved cameras, clipping and section planes, paper frames, grid, horizon and vanishing points, mirror, value picker.
@@ -38,7 +39,7 @@ To run the API locally: `npm run build && npx wrangler dev`.
 
 ## Architecture
 
-A React app with react-three-fiber (three.js) and a Zustand store holding one serializable scene, with undo history in zundo. `src/generators` turns seeds and parameters into geometry (terrain and worlds run in Web Workers), `src/scene` renders it, `src/ui` is the control panel. `worker/index.ts` is a small Cloudflare Worker: `GET /api/daily`, `POST /api/scenes` and `GET /api/scenes/:id` (short links in KV).
+A React app with react-three-fiber (three.js) and a Zustand store holding one serializable scene, with undo history in zundo. `src/generators` turns seeds and parameters into geometry (terrain, worlds and sculpted bodies run in Web Workers; `src/generators/sculpt` melts simple volumes into one skin), `src/photo` turns an image into drawing steps, `src/scene` renders it, `src/ui` is the control panel. `worker/index.ts` is a small Cloudflare Worker: `GET /api/daily`, `POST /api/scenes` and `GET /api/scenes/:id` (short links in KV).
 
 ## Deploying to Cloudflare
 

@@ -1,25 +1,27 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Line } from '@react-three/drei';
 import type { SceneObject } from '../../state/scene';
-import { buildCreatureGeometry, creatureParamsFrom, generateSkeleton } from '../../generators/creatures/creature';
+import { creatureParamsFrom } from '../../generators/creatures/creature';
+import { unpack } from '../../generators/sculpt/pack';
+import { sculptAsync } from '../../workers/sculpt';
+import { useSculpt } from '../useSculpt';
 import { Placed } from '../Placed';
 
 export function CreatureObject({ o }: { o: SceneObject }) {
-  const p = creatureParamsFrom(o.params);
-  const { archetype, legs, neck, tail, bulk, seed, showSkeleton } = p;
-  const { bones, geometry } = useMemo(() => {
-    const bones = generateSkeleton({ archetype, legs, neck, tail, bulk, seed, showSkeleton: false });
-    return { bones, geometry: buildCreatureGeometry(bones) };
-  }, [archetype, legs, neck, tail, bulk, seed]);
+  const { showSkeleton, ...rest } = creatureParamsFrom(o.params);
+  const form = { ...rest, showSkeleton: false };
+  const data = useSculpt(JSON.stringify(form), () => sculptAsync('creature', form));
+  const geometry = useMemo(() => data && unpack(data.geometry), [data]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
   return (
-    <Placed o={o} geometry={geometry}>
+    <Placed o={o} geometry={geometry} tinted>
       {showSkeleton &&
-        bones.map((b) => (
-          <group key={b.id} renderOrder={10}>
-            <Line points={[b.start, b.end]} color="#ffcc00" lineWidth={2} depthTest={false} raycast={() => null} />
-            <mesh position={b.start} raycast={() => null} renderOrder={10}>
-              <sphereGeometry args={[0.025, 8, 6]} />
-              <meshBasicMaterial color="#ff4040" depthTest={false} />
+        data?.bones.map(([start, end], i) => (
+          <group key={i} renderOrder={10}>
+            <Line points={[start, end]} color="#d11f1f" lineWidth={3} depthTest={false} raycast={() => null} />
+            <mesh position={start} raycast={() => null} renderOrder={10}>
+              <sphereGeometry args={[0.022, 8, 6]} />
+              <meshBasicMaterial color="#1450b8" depthTest={false} />
             </mesh>
           </group>
         ))}

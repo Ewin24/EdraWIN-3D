@@ -1,7 +1,7 @@
 {
   "start": {
     "title": "¿Qué quieres dibujar hoy?",
-    "intro": "Elige un tema. Se crea un modelo nuevo y te guiamos paso a paso.",
+    "intro": "Elige un tema o usa tu propia imagen. Te guiamos paso a paso.",
     "gallery": "Galería",
     "galleryIntro": "Escenas elegidas, con la luz y el encuadre listos.",
     "free": "Explorar por mi cuenta",
@@ -14,9 +14,13 @@
       "stillLife": "Bodegón",
       "head": "Cabeza",
       "figure": "Figura",
-      "creature": "Criatura",
-      "landscape": "Paisaje"
-    }
+      "creature": "Animal",
+      "landscape": "Paisaje",
+      "hand": "Mano"
+    },
+    "image": "Usar mi imagen",
+    "imageHint": "Una foto de lo que sea: también puedes soltarla aquí o pegarla. Se analiza en tu equipo y no se sube a ningún sitio.",
+    "analysing": "Analizando la imagen…"
   },
   "gallery": {
     "firstSolids": "Primeros volúmenes",
@@ -27,12 +31,18 @@
     "fruit": "Pera",
     "portrait": "Retrato tres cuartos",
     "laughing": "Sonrisa de frente",
-    "mannequin": "Maniquí de pie",
-    "hand": "Mano de bloques",
-    "quadruped": "Cuadrúpedo",
+    "mannequin": "Figura de pie",
+    "hand": "Mano relajada",
     "bird": "Ave",
     "valley": "Valle",
-    "blocks": "Mundo de bloques"
+    "blocks": "Mundo de bloques",
+    "walking": "Figura caminando",
+    "pointing": "Mano que señala",
+    "dog": "Perro",
+    "cat": "Gato",
+    "horse": "Caballo",
+    "fish": "Pez",
+    "bust": "Busto"
   },
   "guide": {
     "label": "Guía de dibujo",
@@ -51,13 +61,15 @@
     "build": {
       "title": "Construye",
       "text": "Dibuja cada volumen como si fuera transparente. Usa los ejes y las elipses para darle profundidad.",
-      "head": "Empieza por la esfera del cráneo. Añade la línea media, la de las cejas y la base de la nariz, y luego los planos grandes de la cara.",
-      "creature": "Traza el esqueleto con líneas simples. Después envuelve cada tramo con óvalos y cilindros.",
       "landscape": "El gris se aclara con la distancia. Agrupa las formas en primer plano, plano medio y fondo, sin detalles."
     },
     "contour": {
       "title": "Contorno",
-      "text": "Repasa solo el borde de las formas. Marca más las líneas que están cerca o en sombra y deja suaves las demás."
+      "text": "Repasa solo el borde de las formas. Marca más las líneas que están cerca o en sombra y deja suaves las demás.",
+      "head": "Encaja ojos, nariz y boca sobre los ejes y luego repasa el borde. Marca más las líneas en sombra y deja suave el lado de la luz.",
+      "creature": "Une los volúmenes con una sola línea continua. Marca más la línea bajo el vientre y donde las formas se tapan.",
+      "figure": "Une los volúmenes con una línea continua. Donde un músculo tapa a otro, deja que una línea pase por delante de la otra.",
+      "hand": "Une los tramos con una sola línea y añade solo los pliegues de los nudillos y la palma."
     },
     "shadow": {
       "title": "Luz y sombra",
@@ -70,6 +82,29 @@
     "finish": {
       "title": "Acabado",
       "text": "Este es el modelo completo. Suaviza las transiciones, refuerza el contraste donde quieras la atención y borra las líneas de apoyo."
+    },
+    "skeleton": {
+      "title": "Esqueleto",
+      "text": "Traza solo las líneas rojas y marca un punto en cada articulación. Con esto fijas la pose y las proporciones.",
+      "figure": "Dibuja primero la línea de la espalda y la inclinación de hombros y caderas. Añade brazos y piernas como líneas. La figura mide unas siete cabezas y media.",
+      "hand": "Desde la muñeca, abre un abanico de cuatro líneas hasta los nudillos y sigue cada dedo con sus tres tramos. El pulgar sale de más abajo.",
+      "creature": "Traza la columna desde la cabeza hasta la cola y cuelga de ella las patas. Fíjate dónde dobla cada articulación."
+    },
+    "volumes": {
+      "title": "Volúmenes",
+      "text": "Envuelve cada tramo con una forma simple: óvalos y cilindros.",
+      "head": "Dibuja una esfera para el cráneo y cuelga de ella un óvalo más estrecho para la cara. Todavía sin ojos ni boca.",
+      "figure": "Convierte el pecho y la cadera en dos óvalos y une ambos con la cintura. Brazos y piernas son cilindros que se afinan.",
+      "hand": "La palma es una caja redondeada. Cada tramo de dedo es un cilindro corto y la base del pulgar, un óvalo.",
+      "creature": "Pon un óvalo grande en el pecho y otro en la cadera. Une ambos con el vientre y añade cabeza y patas con formas simples."
+    },
+    "axes": {
+      "title": "Ejes de la cara",
+      "text": "Marca la línea media y las guías horizontales. Los ojos van a media altura, y entre cejas, nariz y mentón hay distancias parecidas. Curva las líneas alrededor de la cabeza."
+    },
+    "planes": {
+      "title": "Planos",
+      "text": "Simplifica la cara en planos: frente, costados, pómulos y mandíbula. Cada cambio de dirección es un cambio de tono."
     }
   }
 }

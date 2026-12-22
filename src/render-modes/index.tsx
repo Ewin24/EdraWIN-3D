@@ -85,11 +85,13 @@ type MaterialProps = {
   roughness: number;
   /** Use per-vertex / per-instance colors (worlds, terrain) in colored modes. */
   vertexColors?: boolean;
+  /** Per-vertex colors that multiply `color` instead of replacing it. */
+  tinted?: boolean;
   /** Local clipping planes (object cuts). */
   clippingPlanes?: Plane[];
 };
 
-function PosterizedMaterial({ color, roughness, steps, wireframe, clippingPlanes }: Omit<MaterialProps, 'vertexColors'> & { steps: number; wireframe: boolean }) {
+function PosterizedMaterial({ color, roughness, steps, wireframe, clippingPlanes }: Omit<MaterialProps, 'vertexColors' | 'tinted'> & { steps: number; wireframe: boolean }) {
   const material = useMemo(() => new PosterizedStandardMaterial(), []);
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => {
@@ -106,7 +108,7 @@ function HatchMaterial({ charcoal, density, width, wireframe, roughness, clippin
 }
 
 /** Material for any scene mesh (objects, terrain, ground), driven by scene.render. */
-export function SceneMaterial({ color, roughness, vertexColors = false, clippingPlanes }: MaterialProps) {
+export function SceneMaterial({ color, roughness, vertexColors = false, tinted = false, clippingPlanes }: MaterialProps) {
   const clip = clippingPlanes ?? null;
   const render = useSceneStore((s) => s.scene.render);
   const kind = materialKind(render.mode, render.falseColor);
@@ -123,9 +125,9 @@ export function SceneMaterial({ color, roughness, vertexColors = false, clipping
     return <PosterizedMaterial color="#ffffff" wireframe={wf} roughness={roughness} steps={effectiveSteps(render) ?? 4} clippingPlanes={clippingPlanes} />;
   return (
     <meshStandardMaterial
-      key="pbr"
+      key={tinted ? 'tinted' : 'pbr'}
       color={vertexColors ? '#ffffff' : color}
-      vertexColors={vertexColors}
+      vertexColors={vertexColors || tinted}
       wireframe={wf}
       roughness={roughness}
       clippingPlanes={clip}

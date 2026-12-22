@@ -20,7 +20,8 @@ async function worker() {
     await page.goto(url);
     await page.locator(`.card:has(img[src="/gallery/${id}.jpg"])`).last().click();
     await page.getByRole('button', { name: 'Exit guide' }).click();
-    await page.addStyleTag({ content: '.panel, .panel-toggle { display: none !important; }' });
+    await page.getByRole('button', { name: 'Explore on my own' }).click();
+    await page.addStyleTag({ content: '.panel, .panel-toggle, .guide-open { display: none !important; }' });
     await page.waitForTimeout(3000); // workers and shadows settle
     await page.screenshot({ path: `public/gallery/${id}.jpg`, type: 'jpeg', quality: 80 });
     await page.close();

@@ -9,7 +9,6 @@ import { ViewSection } from './ViewSection';
 import { RenderSection } from './RenderSection';
 import { EnvironmentSection } from './EnvironmentSection';
 import { OutlinerSection } from './OutlinerSection';
-import { useGuideStore } from '../guide/guideStore';
 import { PanelLazy } from '../scene/Lazy';
 
 const IoSection = lazy(() => import('./IoSection').then((m) => ({ default: m.IoSection })));
@@ -38,7 +37,6 @@ export function Panel() {
       </button>
       <aside id="panel" className={open ? 'panel' : 'panel closed'} aria-label={t('panel.label')}>
         <h1>{t('app.title')}</h1>
-        <button type="button" className="primary" onClick={useGuideStore.getState().openStart}>{t('start.open')}</button>
         <div className="row">
           <button type="button" onClick={undo} disabled={!canUndo}>{t('undo')}</button>
           <button type="button" onClick={redo} disabled={!canRedo}>{t('redo')}</button>

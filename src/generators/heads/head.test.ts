@@ -131,7 +131,7 @@ describe('RF-35 neck and torso', () => {
       const a = pos(p);
       let minY = Infinity;
       for (let i = 0; i < a.count; i++) minY = Math.min(minY, a.getY(i));
-      expect(minY).toBeCloseTo(headLift(p), 5);
+      expect(Math.abs(minY - headLift(p))).toBeLessThan(0.03); // within one mesh cell
       expect(headLift(p)).toBeGreaterThan(0);
     }
   });

@@ -7,6 +7,7 @@ const audit = async (page: Page) => {
 };
 
 test('start screen, panel and guide pass the automatic WCAG 2.1 AA audit', async ({ page }) => {
+  test.slow(); // four audits
   await page.goto('/');
   await expect(page.getByRole('dialog')).toBeVisible();
   expect.soft(await audit(page), 'start screen').toEqual([]);
@@ -23,4 +24,10 @@ test('start screen, panel and guide pass the automatic WCAG 2.1 AA audit', async
   await page.keyboard.press('Enter');
   await expect(page.getByRole('region', { name: 'Drawing guide' }).getByRole('heading')).toBeFocused();
   expect.soft(await audit(page), 'guide').toEqual([]);
+
+  await page.getByRole('button', { name: 'Exit guide' }).click();
+  await page.getByLabel('Use my image').setInputFiles('public/gallery/valley.jpg');
+  await expect(page.getByRole('region', { name: 'Drawing guide' }).getByRole('heading')).toBeFocused({ timeout: 20_000 });
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next' }).click();
+  expect.soft(await audit(page), 'image guide').toEqual([]);
 });

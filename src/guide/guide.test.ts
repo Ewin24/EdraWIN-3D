@@ -4,8 +4,8 @@ import { redo, undo, useSceneStore } from '../state/store';
 import { useUiStore } from '../ui/uiStore';
 import { GALLERY, COVER } from './gallery';
 import { useGuideStore } from './guideStore';
-import { STEP_IDS, withStep } from './steps';
-import { SUBJECT_KINDS, buildSubject } from './subjects';
+import { familyOf, stepsFor, withStep, type Family } from './steps';
+import { SUBJECT_KINDS, buildSubject, type SubjectKind } from './subjects';
 import es from './locales/es.json';
 import en from './locales/en.json';
 
@@ -50,10 +50,21 @@ describe('subjects and gallery', () => {
 describe('withStep', () => {
   it('shows head guides only while building and gives back the original look', async () => {
     const base = await buildSubject({ kind: 'head', seed: 3 });
-    const build = withStep(base, base, 'build');
-    expect(build.objects[0].params).toMatchObject({ guides: true, faceted: true });
-    expect(withStep(build, base, 'contour').objects[0].params).toMatchObject({ guides: false, faceted: false });
-    expect(withStep(build, base, null)).toEqual(base);
+    const params = (s: Parameters<typeof withStep>[2]) => withStep(base, base, s).objects[0].params;
+    expect(params('volumes')).toMatchObject({ volumes: true, faceted: false });
+    expect(params('axes')).toMatchObject({ volumes: false, guides: true, faceted: false });
+    expect(params('planes')).toMatchObject({ guides: false, faceted: true });
+    expect(params('contour')).toMatchObject({ volumes: false, guides: false, faceted: false });
+    expect(withStep(withStep(base, base, 'planes'), base, null)).toEqual(base);
+  });
+  it('gives each subject its own steps, with a title and a text in both languages', async () => {
+    const expected: [SubjectKind, Family, number][] = [['shapes', 'solid', 6], ['head', 'head', 8], ['figure', 'figure', 7], ['hand', 'hand', 7], ['creature', 'creature', 7], ['landscape', 'landscape', 6]];
+    for (const [kind, family, count] of expected) {
+      const base = await buildSubject({ kind, seed: 4 });
+      expect(familyOf(base)).toBe(family);
+      expect(stepsFor(family)).toHaveLength(count);
+      for (const step of stepsFor(family)) for (const l of [es, en]) expect(l.guide[step]).toMatchObject({ title: expect.any(String), text: expect.any(String) });
+    }
   });
   it('keeps what the user moved: camera, light direction and transforms', () => {
     const base = defaultScene();
@@ -72,7 +83,7 @@ describe('guide session', () => {
     expect(guide()).toMatchObject({ startOpen: false, loading: false });
     expect(useUiStore.getState().panelOpen).toBe(false);
     expect(scene().aids.grid).toBe('3x3');
-    const modes = STEP_IDS.map((_, i) => (guide().goTo(i), scene().render.mode));
+    const modes = guide().active!.steps.map((_, i) => (guide().goTo(i), scene().render.mode));
     expect(modes).toEqual(['flat', 'flat', 'lines', 'notan', 'values', 'pbr']);
     guide().exit();
     expect(guide().active).toBeNull();

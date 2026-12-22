@@ -49,5 +49,12 @@ describe('presets', () => {
       for (const o of objs) expect([...o.transform.position, ...o.transform.rotation, ...o.transform.scale].every(Number.isFinite)).toBe(true);
     });
   }
-  it('mannequin has at least 14 parts', () => expect(PRESETS.mannequin(1).length).toBeGreaterThanOrEqual(14));
+  it('mannequin and hand are one sculpted, posed object', () => {
+    for (const k of ['mannequin', 'hand'] as const) {
+      const [o, ...rest] = PRESETS[k](1);
+      expect(rest).toHaveLength(0);
+      expect(o.generator).toBe('creature');
+      expect(o.params.pose).toBeTruthy();
+    }
+  });
 });
