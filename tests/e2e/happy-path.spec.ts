@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('main flow: generate, light, export, share', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('canvas').first()).toBeVisible({ timeout: 3000 });
+  await page.getByRole('button', { name: 'Explore on my own' }).click();
 
   const seed = page.locator('#seed');
   const before = await seed.inputValue();
