@@ -1,0 +1,75 @@
+{
+  "start": {
+    "title": "¿Qué quieres dibujar hoy?",
+    "intro": "Elige un tema. Se crea un modelo nuevo y te guiamos paso a paso.",
+    "gallery": "Galería",
+    "galleryIntro": "Escenas elegidas, con la luz y el encuadre listos.",
+    "free": "Explorar por mi cuenta",
+    "current": "Guía con mi escena actual",
+    "open": "Dibujar paso a paso",
+    "loading": "Preparando el modelo…",
+    "failed": "No se pudo crear el modelo. Inténtalo de nuevo.",
+    "kind": {
+      "shapes": "Formas básicas",
+      "stillLife": "Bodegón",
+      "head": "Cabeza",
+      "figure": "Figura",
+      "creature": "Criatura",
+      "landscape": "Paisaje"
+    }
+  },
+  "gallery": {
+    "firstSolids": "Primeros volúmenes",
+    "tower": "Torre de volúmenes",
+    "table": "Bodegón de mesa",
+    "eveningTable": "Bodegón al atardecer",
+    "vase": "Jarrón",
+    "fruit": "Pera",
+    "portrait": "Retrato tres cuartos",
+    "laughing": "Sonrisa de frente",
+    "mannequin": "Maniquí de pie",
+    "hand": "Mano de bloques",
+    "quadruped": "Cuadrúpedo",
+    "bird": "Ave",
+    "valley": "Valle",
+    "blocks": "Mundo de bloques"
+  },
+  "guide": {
+    "label": "Guía de dibujo",
+    "count": "Paso {{n}} de {{total}}:",
+    "progress": "Avance de la guía",
+    "back": "Anterior",
+    "next": "Siguiente",
+    "done": "Terminar",
+    "exit": "Salir de la guía",
+    "another": "Otro modelo",
+    "frame": {
+      "title": "Encaja",
+      "text": "Dibuja la misma cuadrícula de 3×3, muy suave, en tu papel. Marca dónde empieza y termina el modelo: arriba, abajo, izquierda y derecha.",
+      "landscape": "Dibuja la misma cuadrícula de 3×3, muy suave, en tu papel. Traza primero la línea de horizonte y ubica las masas más grandes."
+    },
+    "build": {
+      "title": "Construye",
+      "text": "Dibuja cada volumen como si fuera transparente. Usa los ejes y las elipses para darle profundidad.",
+      "head": "Empieza por la esfera del cráneo. Añade la línea media, la de las cejas y la base de la nariz, y luego los planos grandes de la cara.",
+      "creature": "Traza el esqueleto con líneas simples. Después envuelve cada tramo con óvalos y cilindros.",
+      "landscape": "El gris se aclara con la distancia. Agrupa las formas en primer plano, plano medio y fondo, sin detalles."
+    },
+    "contour": {
+      "title": "Contorno",
+      "text": "Repasa solo el borde de las formas. Marca más las líneas que están cerca o en sombra y deja suaves las demás."
+    },
+    "shadow": {
+      "title": "Luz y sombra",
+      "text": "Hay solo dos tonos. Rellena toda la zona oscura con un gris parejo, sin separar la sombra del objeto de la que proyecta."
+    },
+    "values": {
+      "title": "Valores",
+      "text": "Ahora hay cuatro tonos. Deja el papel para lo más claro, añade los grises medios y reserva lo más oscuro para el final."
+    },
+    "finish": {
+      "title": "Acabado",
+      "text": "Este es el modelo completo. Suaviza las transiciones, refuerza el contraste donde quieras la atención y borra las líneas de apoyo."
+    }
+  }
+}

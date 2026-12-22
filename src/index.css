@@ -40,3 +40,32 @@ button[aria-pressed='true'] { background: #cde; }
   .panel { top: auto; left: 0; width: auto; max-height: 45vh; border-left: 0; border-top: 1px solid #ccc; }
   .panel-toggle { top: 8px; right: 8px; }
 }
+
+.primary { font-weight: 600; background: #06c; color: #fff; border: 1px solid #06c; border-radius: 4px; padding: 4px 14px; }
+.panel .primary { width: 100%; padding: 8px; }
+.start { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 16px 20px 0; border: 0; border-radius: 10px; color: #222; background: #fff; }
+.start::backdrop { background: rgba(0, 0, 0, 0.45); }
+.start h2 { margin: 0 0 4px; font-size: 22px; }
+.start h3 { margin: 18px 0 2px; font-size: 16px; }
+.start p { margin: 0 0 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.card { padding: 0 0 8px; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; background: #fafafa; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.card:hover { border-color: #06c; }
+.card:disabled { opacity: 0.6; cursor: progress; }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 6px; background: #e8e8e8; }
+.start-actions { position: sticky; bottom: 0; margin: 14px -20px 0; padding: 10px 20px; background: #fff; border-top: 1px solid #ddd; }
+/* The guide takes the panel's place and the viewport shrinks, so it never covers the subject. */
+.viewport.guided { right: 320px; }
+.guide { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; box-sizing: border-box; overflow-y: auto; padding: 16px 14px; background: #fff; border-left: 1px solid #ccc; }
+.guided ~ .panel { z-index: 1; }
+.guided ~ .panel-toggle[aria-expanded='false'] { right: 328px; }
+@media (max-width: 767px) {
+  .viewport.guided { right: 0; bottom: 230px; }
+  .guide { top: auto; left: 0; width: auto; height: 230px; padding: 10px 14px; border-left: 0; border-top: 1px solid #ccc; }
+  .guided ~ .panel-toggle[aria-expanded='false'] { right: 8px; }
+}
+.guide h2 { margin: 0 0 4px; font-size: 17px; }
+.guide h2:focus { outline: none; }
+.guide p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
+.guide progress { width: 100%; height: 6px; }
+.start button:not(.card), .guide button { min-height: 36px; }
