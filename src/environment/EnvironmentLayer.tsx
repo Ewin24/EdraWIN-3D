@@ -27,12 +27,15 @@ function GradientBackground({ top, bottom }: { top: string; bottom: string }) {
 export function EnvironmentLayer() {
   const env = useSceneStore((s) => s.scene.environment);
   const key = useSceneStore((s) => s.scene.lights.key);
+  const mode = useSceneStore((s) => s.scene.render.mode);
   const sun = angleToDirection(key.azimuth, key.elevation);
   return (
     <>
       {env.backgroundMode === 'gradient' && <GradientBackground top={env.backgroundTop} bottom={env.background} />}
-      {env.backgroundMode === 'sky' && <Sky distance={900} sunPosition={sun} turbidity={6} rayleigh={1.5} />}
-      {env.fog.enabled && <fogExp2 attach="fog" args={[env.fog.color, env.fog.density]} />}
+      {/* Drawing modes put the subject on blank paper: a colored sky is not part of the drawing. */}
+      {env.backgroundMode === 'sky' && mode !== 'pbr' && <color attach="background" args={['#ffffff']} />}
+      {env.backgroundMode === 'sky' && mode === 'pbr' && <Sky distance={900} sunPosition={sun} turbidity={6} rayleigh={1.5} />}
+      {env.fog.enabled && mode !== 'lines' && <fogExp2 attach="fog" args={[env.fog.color, env.fog.density]} />}
     </>
   );
 }

@@ -1,0 +1,75 @@
+{
+  "start": {
+    "title": "What do you want to draw today?",
+    "intro": "Pick a subject. We create a new model and guide you step by step.",
+    "gallery": "Gallery",
+    "galleryIntro": "Hand-picked scenes with light and framing ready.",
+    "free": "Explore on my own",
+    "current": "Guide my current scene",
+    "open": "Draw step by step",
+    "loading": "Preparing the model…",
+    "failed": "The model could not be created. Try again.",
+    "kind": {
+      "shapes": "Basic shapes",
+      "stillLife": "Still life",
+      "head": "Head",
+      "figure": "Figure",
+      "creature": "Creature",
+      "landscape": "Landscape"
+    }
+  },
+  "gallery": {
+    "firstSolids": "First solids",
+    "tower": "Tower of solids",
+    "table": "Table still life",
+    "eveningTable": "Still life at sunset",
+    "vase": "Vase",
+    "fruit": "Pear",
+    "portrait": "Three-quarter portrait",
+    "laughing": "Front smile",
+    "mannequin": "Standing mannequin",
+    "hand": "Block hand",
+    "quadruped": "Quadruped",
+    "bird": "Bird",
+    "valley": "Valley",
+    "blocks": "Block world"
+  },
+  "guide": {
+    "label": "Drawing guide",
+    "count": "Step {{n}} of {{total}}:",
+    "progress": "Guide progress",
+    "back": "Back",
+    "next": "Next",
+    "done": "Finish",
+    "exit": "Exit guide",
+    "another": "Another model",
+    "frame": {
+      "title": "Place it",
+      "text": "Lightly draw the same 3×3 grid on your paper. Mark where the model starts and ends: top, bottom, left and right.",
+      "landscape": "Lightly draw the same 3×3 grid on your paper. Draw the horizon line first, then place the largest masses."
+    },
+    "build": {
+      "title": "Build it",
+      "text": "Draw each volume as if it were transparent. Use the axes and ellipses to give it depth.",
+      "head": "Start with the sphere of the skull. Add the center line, the brow line and the base of the nose, then the large planes of the face.",
+      "creature": "Draw the skeleton with simple lines. Then wrap each segment with ovals and cylinders.",
+      "landscape": "The gray gets lighter with distance. Group the shapes into foreground, middle ground and background, without details."
+    },
+    "contour": {
+      "title": "Contour",
+      "text": "Go over the edges only. Press harder on lines that are close or in shadow and keep the rest light."
+    },
+    "shadow": {
+      "title": "Light and shadow",
+      "text": "There are only two tones. Fill the whole dark area with one even gray, without separating the object's shadow from the one it casts."
+    },
+    "values": {
+      "title": "Values",
+      "text": "Now there are four tones. Leave the paper for the lightest, add the middle grays and save the darkest for last."
+    },
+    "finish": {
+      "title": "Finish",
+      "text": "This is the complete model. Soften the transitions, add contrast where you want attention and erase the guide lines."
+    }
+  }
+}

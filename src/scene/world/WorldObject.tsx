@@ -139,10 +139,11 @@ function Clouds({ puffs }: { puffs: WorldData['clouds'] }) {
     });
     ref.current.instanceMatrix.needsUpdate = true;
   }, [puffs]);
+  const realistic = useRealistic();
   if (!puffs.length) return null;
   return (
     <instancedMesh key={puffs.length} ref={ref} args={[geometry, undefined, puffs.length]} frustumCulled={false}>
-      <meshLambertMaterial color="#ffffff" transparent opacity={0.8} depthWrite={false} />
+      {realistic ? <meshLambertMaterial color="#ffffff" transparent opacity={0.8} depthWrite={false} /> : <SceneMaterial color="#ffffff" roughness={1} />}
     </instancedMesh>
   );
 }
@@ -160,11 +161,15 @@ function Features({ features }: { features: WorldFeature[] }) {
   );
 }
 
+/** Water and clouds are only translucent in the realistic mode; drawing modes treat them like any other surface. */
+const useRealistic = () => useSceneStore((s) => s.scene.render.mode === 'pbr' && !s.scene.render.falseColor);
+
 export function WorldObject({ o }: { o: SceneObject }) {
   const select = useSceneStore((s) => s.select);
   const d = useWorldData(o.params);
   const { position, rotation, scale } = o.transform;
   const blocky = o.params.blocky === true;
+  const realistic = useRealistic();
   if (!d) return null;
   return (
     <group
@@ -179,7 +184,7 @@ export function WorldObject({ o }: { o: SceneObject }) {
       {blocky ? <BlockyTerrain d={d} /> : <SmoothTerrain d={d} />}
       <mesh rotation-x={-Math.PI / 2} position-y={-0.05}>
         <planeGeometry args={[d.size, d.size]} />
-        <meshStandardMaterial color="#3f76b5" transparent opacity={0.7} roughness={0.2} />
+        {realistic ? <meshStandardMaterial color="#3f76b5" transparent opacity={0.7} roughness={0.2} /> : <SceneMaterial color="#3f76b5" roughness={0.2} />}
       </mesh>
       <Features features={d.features} />
       <Clouds puffs={d.clouds} />

@@ -25,13 +25,17 @@ export function randomVaseProfile(seed: number): number[] {
   return out;
 }
 
-/** Surface of revolution through a Catmull-Rom profile; closed bottom at y=0. */
+/** Surface of revolution through a Catmull-Rom profile; closed bottom at y=0, open mouth with an inner wall. */
 export function buildLatheGeometry({ profile, height, segments }: LatheParams): THREE.BufferGeometry {
   const rs = profile.length ? profile : [0.5, 0.5];
   const pts = [new THREE.Vector3(0, 0, 0)];
   rs.forEach((r, i) => pts.push(new THREE.Vector3(clamp(r), (height * i) / Math.max(1, rs.length - 1), 0)));
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   const pts2 = curve.getPoints(Math.max(16, rs.length * 8)).map((p) => new THREE.Vector2(Math.max(0, p.x), Math.max(0, p.y)));
+  // Without an inner wall the far side of the mouth is culled and the rim looks cut off.
+  const wall = 0.06;
+  const inner = pts2.filter((p) => p.y > wall).reverse().map((p) => new THREE.Vector2(Math.max(0.01, p.x - wall), p.y));
+  pts2.push(...inner, new THREE.Vector2(0, wall));
   const g = new THREE.LatheGeometry(pts2, Math.max(3, Math.round(segments)));
   g.computeBoundingBox();
   return g.translate(0, -g.boundingBox!.min.y, 0);

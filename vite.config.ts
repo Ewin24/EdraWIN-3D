@@ -1,14 +1,42 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const icon = (src: string, sizes: string, purpose?: string) => ({ src, sizes, type: 'image/png', purpose });
 
+// Cookie-free Cloudflare Web Analytics, only when VITE_CF_BEACON_TOKEN is set at build time.
+// The beacon drops the query and hash from reported URLs; spa: false because the app has no routes
+// (it only rewrites its share URL, which must not count as page views).
+const analytics = (): Plugin => {
+  let token: string | undefined;
+  return {
+    name: 'cf-web-analytics',
+    configResolved: (c) => {
+      token = loadEnv(c.mode, c.envDir || c.root, 'VITE_').VITE_CF_BEACON_TOKEN;
+    },
+    transformIndexHtml: () =>
+      token
+        ? [
+            {
+              tag: 'script',
+              attrs: {
+                defer: true,
+                src: 'https://static.cloudflareinsights.com/beacon.min.js',
+                'data-cf-beacon': JSON.stringify({ token, spa: false }),
+              },
+              injectTo: 'body',
+            },
+          ]
+        : [],
+  };
+};
+
 // ponytail: plain Vite build; @cloudflare/vite-plugin v2 no longer reads wrangler.jsonc.
 export default defineConfig({
   plugins: [
     react(),
+    analytics(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -29,7 +57,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,json}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],

@@ -5,7 +5,8 @@ type KV = {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
 };
-export type Env = { SCENES?: KV };
+type RateLimit = { limit(opts: { key: string }): Promise<{ success: boolean }> };
+export type Env = { SCENES?: KV; SCENES_LIMITER?: RateLimit };
 
 const MAX_BYTES = 64 * 1024;
 const TTL = 365 * 24 * 3600;
@@ -17,6 +18,16 @@ const err = (error: string, status: number) => Response.json({ error }, { status
 
 // ponytail: modulo bias (256 % 62) is irrelevant for non-secret ids.
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => B62[b % 62]).join('');
+
+// Fails open: a missing or broken limiter must not block sharing. The IP is only the key, never stored.
+async function rateLimited(req: Request, limiter?: RateLimit): Promise<boolean> {
+  try {
+    const key = req.headers.get('cf-connecting-ip') ?? 'unknown';
+    return limiter ? !(await limiter.limit({ key })).success : false;
+  } catch {
+    return false;
+  }
+}
 
 async function postScene(req: Request, kv: KV): Promise<Response> {
   const len = Number(req.headers.get('content-length') ?? 0);
@@ -48,6 +59,7 @@ export default {
     if (id === undefined ? req.method !== 'POST' : req.method !== 'GET') return err('method_not_allowed', 405);
     if (!env?.SCENES) return err('kv_unavailable', 503);
     if (id !== undefined && !ID_RE.test(id)) return err('bad_id', 400);
+    if (id === undefined && (await rateLimited(req, env.SCENES_LIMITER))) return err('rate_limited', 429);
     try {
       if (id === undefined) return await postScene(req, env.SCENES);
       const v = await env.SCENES.get(id);

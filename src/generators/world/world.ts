@@ -325,32 +325,37 @@ function makeClouds(seed: number, p: WorldParams): CloudPuff[] {
 
 export type Composition = { position: Vec3; target: Vec3; foreground: Vec3; middle: Vec3; background: Vec3 };
 
-/** Low viewpoint across land: near/mid/far features fall in thirds (RF-44). Deterministic. */
+/** Eye height above the ground: over the treetops (trees reach about 9 units). */
+const EYE = 12;
+/** Raised viewpoint across land: the sight line clears terrain and trees, near/mid/far fall in thirds (RF-44). Deterministic. */
 export function suggestComposition(d: WorldData, p: WorldParams): Composition {
-  const R = d.size * 0.4, S = 16;
-  let best = { score: -Infinity, a: 0 };
-  for (let k = 0; k < 8; k++) {
-    const a = (k * Math.PI) / 4;
-    let land = 0, lo = Infinity, hi = -Infinity;
+  const R = d.size * 0.46, S = 16, N = 16;
+  const along = (a: number, t: number) => heightAt(d, R * Math.cos(a) * (1 - 2 * t), R * Math.sin(a) * (1 - 2 * t));
+  const AIM = 0.55; // looks at the ground just past the middle
+  let best = { score: -Infinity, a: 0, eye: 0 };
+  for (let k = 0; k < N; k++) {
+    const a = (k * 2 * Math.PI) / N;
+    const aim = Math.max(along(a, AIM), 0);
+    let land = 0, lo = Infinity, hi = -Infinity, eye = Math.max(along(a, 0), 0) + EYE;
     for (let s = 0; s <= S; s++) {
-      const y = heightAt(d, R * Math.cos(a) * (1 - (2 * s) / S), R * Math.sin(a) * (1 - (2 * s) / S));
+      const t = s / S, y = along(a, t);
       if (y > 0) land++;
       lo = Math.min(lo, y);
       hi = Math.max(hi, y);
+      // Raise the eye until the line to the aim point passes above this spot.
+      if (t < AIM * 0.7) eye = Math.max(eye, aim + (Math.max(y, 0) + EYE * (1 - t / AIM) - aim) / (1 - t / AIM));
     }
-    const score = land / (S + 1) + (heightAt(d, R * Math.cos(a), R * Math.sin(a)) > 0 ? 0.5 : 0) + (hi - lo) / p.heightScale;
-    if (score > best.score) best = { score, a };
+    const score = land / (S + 1) + (hi - lo) / p.heightScale - eye / 40;
+    if (score > best.score) best = { score, a, eye };
   }
   const cx = R * Math.cos(best.a), cz = R * Math.sin(best.a);
-  const eye = 2 + 0.02 * d.size;
-  const at = (t: number, lift = 0): Vec3 => {
+  const at = (t: number): Vec3 => {
     const x = cx * (1 - 2 * t), z = cz * (1 - 2 * t);
-    return [x, Math.max(heightAt(d, x, z), 0) + lift, z];
+    return [x, Math.max(heightAt(d, x, z), 0), z];
   };
-  const [, gy] = at(0);
   return {
-    position: [cx, gy + eye, cz],
-    target: at(0.6, eye * 0.5),
+    position: [cx, best.eye, cz],
+    target: at(AIM),
     foreground: at(0.15),
     middle: at(0.45),
     background: at(0.8),
