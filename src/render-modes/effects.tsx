@@ -11,7 +11,8 @@ import { composerNeeded, outlinesActive } from './modes';
 import { useUiStore } from '../ui/uiStore';
 import { primitiveHeight, primitiveRadius } from '../generators/primitives';
 
-// Screen-space edges: Sobel on linear view depth, so silhouettes and strong creases get black lines.
+// Screen-space edges: second difference of inverse view depth. Inverse depth is linear across any plane,
+// so ground and water stay clean at grazing angles while silhouettes and creases get black lines.
 class EdgeEffect extends Effect {
   constructor() {
     super(
@@ -19,14 +20,14 @@ class EdgeEffect extends Effect {
       /* glsl */ `
       uniform vec2 uTexel;
       uniform float uWidth;
-      float d(vec2 uv) { return -getViewZ(readDepth(uv)); }
+      float inv(vec2 uv) { return -1.0 / getViewZ(readDepth(uv)); }
       void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
         vec2 o = uTexel * uWidth;
-        float c = d(uv);
-        float gx = d(uv + vec2(o.x, 0.0)) - d(uv - vec2(o.x, 0.0));
-        float gy = d(uv + vec2(0.0, o.y)) - d(uv - vec2(0.0, o.y));
-        // relative gradient so the threshold works at any distance
-        float edge = smoothstep(0.02, 0.06, length(vec2(gx, gy)) / max(c, 1e-4));
+        float c = inv(uv);
+        float gx = inv(uv + vec2(o.x, 0.0)) + inv(uv - vec2(o.x, 0.0)) - 2.0 * c;
+        float gy = inv(uv + vec2(0.0, o.y)) + inv(uv - vec2(0.0, o.y)) - 2.0 * c;
+        // relative to the depth, so the threshold works at any distance
+        float edge = smoothstep(0.0015, 0.006, length(vec2(gx, gy)) / max(c, 1e-6));
         outputColor = vec4(mix(inputColor.rgb, vec3(0.0), edge), inputColor.a);
       }`,
       {

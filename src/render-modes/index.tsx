@@ -117,11 +117,13 @@ export function SceneMaterial({ color, roughness, vertexColors = false, clipping
       <HatchMaterial charcoal={kind === 'charcoal'} density={render.hatchDensity ?? 4} width={render.hatchWidth ?? 0.4} wireframe={wf} roughness={roughness} clippingPlanes={clippingPlanes} />
     );
   if (kind === 'basic') return <meshBasicMaterial color="#ffffff" wireframe={wf} clippingPlanes={clip} />;
-  if (kind === 'flat') return <meshStandardMaterial color={FLAT_GREY} wireframe={wf} roughness={roughness} clippingPlanes={clip} />;
+  // Distinct keys: reusing one material across modes would keep a shader compiled without vertex colors.
+  if (kind === 'flat') return <meshStandardMaterial key="flat" color={FLAT_GREY} wireframe={wf} roughness={roughness} clippingPlanes={clip} />;
   if (kind === 'posterized')
     return <PosterizedMaterial color="#ffffff" wireframe={wf} roughness={roughness} steps={effectiveSteps(render) ?? 4} clippingPlanes={clippingPlanes} />;
   return (
     <meshStandardMaterial
+      key="pbr"
       color={vertexColors ? '#ffffff' : color}
       vertexColors={vertexColors}
       wireframe={wf}
