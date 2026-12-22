@@ -54,6 +54,11 @@ button[aria-pressed='true'] { background: #cde; }
 .card:disabled { opacity: 0.6; cursor: progress; }
 .card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 6px; background: #e8e8e8; }
 .start-actions { position: sticky; bottom: 0; margin: 14px -20px 0; padding: 10px 20px; background: #fff; border-top: 1px solid #ddd; }
+.own-image { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; padding: 12px; border: 2px dashed #8a8a8a; border-radius: 8px; }
+.file { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 6px; cursor: pointer; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file:focus-within { outline: 3px solid #1450b8; outline-offset: 2px; }
+.guide-open { position: fixed; top: 8px; left: 8px; min-height: 36px; padding: 0 14px; }
 /* The guide takes the panel's place and the viewport shrinks, so it never covers the subject. */
 .viewport.guided { right: 320px; }
 .guide { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; box-sizing: border-box; overflow-y: auto; padding: 16px 14px; background: #fff; border-left: 1px solid #ccc; }
