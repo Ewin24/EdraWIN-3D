@@ -1,15 +1,26 @@
 import type { Aids, Lights, RenderState, Scene, SceneObject } from '../state/scene';
 
-export const STEP_IDS = ['frame', 'build', 'contour', 'shadow', 'values', 'finish'] as const;
-export type StepId = (typeof STEP_IDS)[number];
-export type Family = 'solid' | 'head' | 'creature' | 'landscape';
+export type Family = 'solid' | 'head' | 'figure' | 'hand' | 'creature' | 'landscape';
+export type StepId = 'frame' | 'build' | 'skeleton' | 'volumes' | 'axes' | 'planes' | 'contour' | 'shadow' | 'values' | 'finish';
 
-/** Picks the wording and construction aids of the guide from what is in the scene. */
+/** How each subject is built up before the shared contour, shadow, values and finish steps. */
+const BUILD_STEPS: Record<Family, StepId[]> = {
+  solid: ['build'],
+  landscape: ['build'],
+  head: ['volumes', 'axes', 'planes'],
+  figure: ['skeleton', 'volumes'],
+  hand: ['skeleton', 'volumes'],
+  creature: ['skeleton', 'volumes'],
+};
+export const stepsFor = (family: Family): StepId[] => ['frame', ...BUILD_STEPS[family], 'contour', 'shadow', 'values', 'finish'];
+
+/** Picks the steps and wording of the guide from what is in the scene. */
 export function familyOf(scene: Scene): Family {
   const has = (...g: SceneObject['generator'][]) => scene.objects.some((o) => g.includes(o.generator));
   if (has('world', 'landscape')) return 'landscape';
   if (has('head')) return 'head';
-  return has('creature') ? 'creature' : 'solid';
+  const body = scene.objects.find((o) => o.generator === 'creature')?.params.archetype;
+  return body === undefined ? 'solid' : body === 'figure' || body === 'hand' ? body : 'creature';
 }
 
 const PLAIN = { outlines: false, wireframe: false, constructionLines: false, falseColor: false, ao: false };
@@ -17,16 +28,20 @@ const PLAIN = { outlines: false, wireframe: false, constructionLines: false, fal
 const LOOKS: Record<StepId, { render?: Partial<RenderState>; grid?: boolean; light?: [ambient: number, fill: number, key: number] }> = {
   frame: { render: { ...PLAIN, mode: 'flat' }, grid: true },
   build: { render: { ...PLAIN, mode: 'flat', constructionLines: true }, grid: true },
+  skeleton: { render: { ...PLAIN, mode: 'flat' }, grid: true },
+  volumes: { render: { ...PLAIN, mode: 'flat' }, grid: true },
+  axes: { render: { ...PLAIN, mode: 'flat' }, grid: true },
+  planes: { render: { ...PLAIN, mode: 'flat' } },
   contour: { render: { ...PLAIN, mode: 'lines' }, grid: true },
   shadow: { render: { ...PLAIN, mode: 'notan', valueSteps: 2 }, light: [0, 0, 1] },
   values: { render: { ...PLAIN, mode: 'values', valueSteps: 4 }, light: [0.12, 0.15, 0.75] },
   finish: {},
 };
 
-/** Per-object construction aids switched on only during the `build` step. */
-const BUILD_PARAMS: Partial<Record<SceneObject['generator'], string[]>> = {
-  head: ['guides', 'faceted'],
-  creature: ['showSkeleton'],
+/** Construction aids of each generator and the steps that switch them on. */
+const AIDS_IN: Partial<Record<SceneObject['generator'], Record<string, StepId[]>>> = {
+  head: { volumes: ['volumes'], guides: ['volumes', 'axes'], faceted: ['planes'] },
+  creature: { showSkeleton: ['skeleton'], volumes: ['volumes'] },
 };
 
 /**
@@ -48,10 +63,10 @@ export function withStep(scene: Scene, base: Scene, step: StepId | null): Scene 
   const fog = landscape && step === 'build' ? { enabled: true, density: 0.013, color: '#ffffff' } : base.environment.fog;
   const environment = { ...scene.environment, fog };
   const objects = scene.objects.map((o) => {
-    const keys = BUILD_PARAMS[o.generator];
-    if (!keys) return o;
+    const aids = AIDS_IN[o.generator];
+    if (!aids) return o;
     const before = base.objects.find((b) => b.id === o.id)?.params ?? {};
-    return { ...o, params: { ...o.params, ...Object.fromEntries(keys.map((k) => [k, step === 'build' || (before[k] ?? false)])) } };
+    return { ...o, params: { ...o.params, ...Object.fromEntries(Object.entries(aids).map(([k, steps]) => [k, step && step !== 'finish' ? steps.includes(step) : (before[k] ?? false)])) } };
   });
   return { ...scene, render, aids, lights, environment, objects };
 }

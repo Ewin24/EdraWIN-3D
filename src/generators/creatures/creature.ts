@@ -1,14 +1,22 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mulberry32, pick, range } from '../core/prng';
+import { ANIMALS, sculptAnimal } from '../sculpt/animals';
+import { FIGURE_POSES, sculptFigure } from '../sculpt/figure';
+import { HAND_POSES, sculptHand } from '../sculpt/hand';
+import { blob, ground, limb, sculptGeometry, simpleVolumes, type Bone as Segment, type Prim, type Sculpture } from '../sculpt/sculpt';
 import { assertVersion, GENERATOR_VERSION } from '../version';
 import type { Vec3 } from '../../state/scene';
 
-export const ARCHETYPES = ['quadruped', 'biped', 'bird', 'fish', 'insect'] as const;
+export const INVENTED = ['quadruped', 'biped', 'insect'] as const;
+type Invented = (typeof INVENTED)[number];
+export const ARCHETYPES = [...ANIMALS, ...INVENTED] as const;
+export const POSES = { figure: FIGURE_POSES, hand: HAND_POSES } as const;
 export type Archetype = (typeof ARCHETYPES)[number];
 
 export type CreatureParams = {
-  archetype: Archetype | 'random';
+  archetype: Archetype | keyof typeof POSES | 'random';
+  /** Only for figure and hand: one of POSES. */
+  pose: string;
   /** Leg pairs for quadruped/insect (2-4); biped and bird always have one pair, fish none. */
   legs: number;
   neck: number;
@@ -16,6 +24,8 @@ export type CreatureParams = {
   bulk: number;
   seed: number;
   showSkeleton: boolean;
+  /** The simple volumes it is made of, not melted together. */
+  volumes: boolean;
 };
 
 export const CREATURE_PARAM_SPECS = {
@@ -26,13 +36,15 @@ export const CREATURE_PARAM_SPECS = {
 } as const;
 
 export const defaultCreatureParams = (): CreatureParams => ({
-  archetype: 'quadruped',
+  archetype: 'dog',
+  pose: '',
   legs: 2,
   neck: 1,
   tail: 1,
   bulk: 1,
   seed: 1,
   showSkeleton: false,
+  volumes: false,
 });
 
 /** Merge a stored object's loose params over the defaults. */
@@ -40,7 +52,7 @@ export function creatureParamsFrom(rec: Record<string, number | string | boolean
   const p = defaultCreatureParams() as Record<string, unknown>;
   for (const k of Object.keys(p)) if (typeof rec[k] === typeof p[k]) p[k] = rec[k];
   const c = p as CreatureParams;
-  if (c.archetype !== 'random' && !ARCHETYPES.includes(c.archetype)) c.archetype = 'quadruped';
+  if (c.archetype !== 'random' && !(c.archetype in POSES) && !(ARCHETYPES as readonly string[]).includes(c.archetype)) c.archetype = 'quadruped';
   return c;
 }
 
@@ -51,7 +63,7 @@ export type Bone = {
   start: Vec3;
   end: Vec3;
   radius: number;
-  shape: 'capsule' | 'sphere' | 'cone' | 'box';
+  shape: 'capsule' | 'sphere' | 'cone';
   /** True for the last bone of a leg: its end rests on the ground. */
   foot?: boolean;
 };
@@ -60,13 +72,11 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const scale = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
 
-/** Deterministic skeleton; y up, forward +z, ground at y = 0. */
-export function generateSkeleton(params: CreatureParams, version = GENERATOR_VERSION): Bone[] {
+/** Deterministic skeleton of an invented creature; y up, forward +z, ground at y = 0. */
+export function generateSkeleton(kind: Invented, params: CreatureParams, version = GENERATOR_VERSION): Bone[] {
   assertVersion(version);
   const rng = mulberry32(params.seed);
   const r = (a: number, b: number) => range(rng, a, b);
-  const kind: Archetype =
-    params.archetype === 'random' ? pick(mulberry32(params.seed ^ 0x9e3779b9), ARCHETYPES) : params.archetype;
   const bulk = clamp(params.bulk, 0.6, 1.6);
   const pairs = Math.round(clamp(params.legs, 2, 4));
   const bones: Bone[] = [];
@@ -154,38 +164,9 @@ export function generateSkeleton(params: CreatureParams, version = GENERATOR_VER
     }
     headOn(top, [0, hipY + 0.6, 0], [0, 1, 0.1], 0.3 * params.neck, br * 0.5, br * 0.8, false);
     tailOf(pel, [0, hipY, -br * 0.5], [0, -0.1, -1], 0.5, br * 0.3);
-  } else if (kind === 'bird') {
-    const br = 0.15 * bulk * r(0.9, 1.2);
-    const legH = r(0.2, 0.4);
-    const yS = legH + br;
-    const b0 = bone(-1, [0, yS, -0.25], [0, yS + 0.05, 0.1], br, 'capsule');
-    const b1 = bone(b0, [0, yS + 0.05, 0.1], [0, yS + 0.12, 0.25], br * 0.8, 'capsule');
-    for (const s of [-1, 1]) {
-      leg(b0, s, [br * 0.4, yS - br * 0.6, 0], br * 0.4, legH / 2, 0.02, 0.04, br * 0.15, br * 0.1);
-      const span = r(0.7, 1.1);
-      bone(b0, [s * br * 0.8, yS + br * 0.4, 0], [s * (br + span), yS + 0.2, -0.1], br * 0.25, 'box');
-    }
-    headOn(b1, [0, yS + 0.12, 0.25], [0, 0.7, 0.3], 0.35 * params.neck, br * 0.35, br * 0.5, true);
-    tailOf(b0, [0, yS, -0.25], [0, -0.1, -1], 0.4, br * 0.4);
-  } else {
-    // Fish: spine along z at constant height; fins are flat boxes.
-    const L = r(0.8, 1.3);
-    const br = 0.17 * bulk * r(0.9, 1.2);
-    const y = 0.4;
-    const zs = [-L / 2, -L / 6, L / 6, L / 2];
-    const rs = [br * 0.5, br, br * 0.9, br * 0.7];
-    const pts: Vec3[] = zs.map((z) => [0, y, z]);
-    const s0 = bone(-1, pts[0], pts[1], rs[0], 'capsule');
-    const s1 = bone(s0, pts[1], pts[2], rs[1], 'capsule');
-    const s2 = bone(s1, pts[2], pts[3], rs[2], 'capsule');
-    bone(s2, pts[3], [0, y, zs[3] + br * 1.2], rs[3], 'sphere');
-    const fin = br * r(1.2, 2);
-    if (params.tail >= 0.05) bone(s0, [0, y - fin * params.tail, zs[0]], [0, y + fin * params.tail, zs[0] - 0.1], br * 0.1, 'box');
-    bone(s1, [0, y + br * 0.8, -0.05], [0, y + br * 0.8 + fin, -0.2], br * 0.1, 'box');
-    for (const s of [-1, 1]) bone(s2, [s * br * 0.8, y - br * 0.3, 0.2], [s * (br + fin), y - br * 0.6, 0.1], br * 0.1, 'box');
   }
 
-  // Rest the lowest bound on y = 0 (feet for legged creatures, the lowest fin for fish).
+  // Rest the feet on y = 0.
   let minY = Infinity;
   for (const b of bones) minY = Math.min(minY, b.start[1] - b.radius, b.end[1] - b.radius);
   for (const b of bones) {
@@ -195,34 +176,31 @@ export function generateSkeleton(params: CreatureParams, version = GENERATOR_VER
   return bones;
 }
 
-const UP = new THREE.Vector3(0, 1, 0);
-
-/** One merged geometry: a primitive per bone, oriented along it, resting exactly on y = 0. */
-export function buildCreatureGeometry(skeleton: Bone[]): THREE.BufferGeometry {
-  const parts = skeleton.map((b) => {
-    const a = new THREE.Vector3(...b.start);
-    const e = new THREE.Vector3(...b.end);
-    const len = Math.max(a.distanceTo(e), 1e-3);
-    const g =
-      b.shape === 'capsule'
-        ? new THREE.CapsuleGeometry(b.radius, len, 4, 8)
-        : b.shape === 'cone'
-          ? new THREE.ConeGeometry(b.radius, len, 8)
-          : b.shape === 'box'
-            ? new THREE.BoxGeometry(b.radius * 2, len, b.radius * 4) // thin in local X, wide in local Z
-            : new THREE.SphereGeometry(b.radius, 12, 8);
-    const dir = e.clone().sub(a).normalize();
-    const q = new THREE.Quaternion().setFromUnitVectors(UP, dir.lengthSq() ? dir : UP);
-    g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(e).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)));
-    return g;
+/** Volumes of a generated creature: one per bone, melted by the sculpting engine. */
+function creaturePrims(skeleton: Bone[]): Prim[] {
+  return skeleton.map((b): Prim => {
+    if (b.shape === 'sphere') return blob(scale(add(b.start, b.end), 0.5), [b.radius, b.radius, b.radius], { k: 0.06 });
+    if (b.shape === 'capsule') return limb(b.start, b.end, b.radius, b.radius * 0.88, { k: b.radius * 0.7 });
+    return limb(b.start, b.end, b.radius, 0.012, { k: 0.02 });
   });
-  const geo = mergeGeometries(parts, false) ?? new THREE.BufferGeometry();
-  for (const p of parts) p.dispose();
-  geo.computeBoundingBox();
-  if (geo.boundingBox) geo.translate(0, -geo.boundingBox.min.y, 0);
-  geo.computeBoundingBox();
-  geo.computeBoundingSphere();
-  return geo;
+}
+
+function sculptureOf(p: CreatureParams): Sculpture {
+  if (p.archetype === 'figure') return sculptFigure(FIGURE_POSES.find((x) => x === p.pose) ?? 'contrapposto', (p.bulk - 0.6) * 1.25, p.seed);
+  if (p.archetype === 'hand') return sculptHand(HAND_POSES.find((x) => x === p.pose) ?? 'relaxed', p.seed);
+  const kind = p.archetype === 'random' ? pick(mulberry32(p.seed ^ 0x9e3779b9), ARCHETYPES) : p.archetype;
+  const animal = ANIMALS.find((x) => x === kind);
+  if (animal) return sculptAnimal(animal, p);
+  const skeleton = generateSkeleton(kind as Invented, p);
+  return { prims: creaturePrims(skeleton), bones: skeleton.map((b): Segment => [b.start, b.end]) };
+}
+
+/** Skin (or its separate volumes) and bones, resting exactly on y = 0. */
+export function buildCreature(p: CreatureParams): { geometry: THREE.BufferGeometry; bones: Segment[] } {
+  const { prims, bones } = sculptureOf(p);
+  const geometry = sculptGeometry(p.volumes ? simpleVolumes(prims) : prims, p.archetype === 'hand' ? 0.018 : 0.0125);
+  const dy = ground(geometry);
+  return { geometry, bones: bones.map(([a, b]): Segment => [[a[0], a[1] + dy, a[2]], [b[0], b[1] + dy, b[2]]]) };
 }
 
 export function randomCreatureParams(seed: number): CreatureParams {

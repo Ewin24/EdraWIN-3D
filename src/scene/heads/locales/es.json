@@ -21,6 +21,13 @@
     "neutral": "Neutral",
     "expressions": "Expresiones",
     "neck": "Cuello",
-    "torso": "Torso"
+    "torso": "Torso",
+    "hair": "Pelo",
+    "hairStyle": {
+      "0": "Sin pelo",
+      "1": "Corto",
+      "2": "Largo",
+      "3": "Recogido"
+    }
   }
 }

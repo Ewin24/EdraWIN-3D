@@ -1,13 +1,37 @@
 {
   "creature": {
-    "add": "Add creature",
+    "add": "Add animal or figure",
     "random": "Random creature",
     "skeleton": "Show skeleton",
-    "archetype": "Archetype",
-    "archetypes": { "quadruped": "Quadruped", "biped": "Biped", "bird": "Bird", "fish": "Fish", "insect": "Insect", "random": "Random" },
+    "archetype": "Type",
+    "archetypes": {
+      "dog": "Dog",
+      "cat": "Cat",
+      "horse": "Horse",
+      "bird": "Bird",
+      "fish": "Fish",
+      "quadruped": "Invented quadruped",
+      "biped": "Invented biped",
+      "insect": "Insect",
+      "figure": "Human figure",
+      "hand": "Hand",
+      "random": "Random"
+    },
     "legs": "Leg pairs",
     "neck": "Neck",
     "tail": "Tail",
-    "bulk": "Bulk"
+    "bulk": "Bulk",
+    "volumes": "Show simple volumes",
+    "pose": "Pose",
+    "poses": {
+      "contrapposto": "Contrapposto",
+      "stand": "Standing",
+      "walk": "Walking",
+      "reach": "Arm raised",
+      "relaxed": "Relaxed",
+      "open": "Open",
+      "point": "Pointing",
+      "fist": "Fist"
+    }
   }
 }

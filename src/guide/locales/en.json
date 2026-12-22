@@ -1,7 +1,7 @@
 {
   "start": {
     "title": "What do you want to draw today?",
-    "intro": "Pick a subject. We create a new model and guide you step by step.",
+    "intro": "Choose a subject or use your own image. We guide you step by step.",
     "gallery": "Gallery",
     "galleryIntro": "Hand-picked scenes with light and framing ready.",
     "free": "Explore on my own",
@@ -14,9 +14,13 @@
       "stillLife": "Still life",
       "head": "Head",
       "figure": "Figure",
-      "creature": "Creature",
-      "landscape": "Landscape"
-    }
+      "creature": "Animal",
+      "landscape": "Landscape",
+      "hand": "Hand"
+    },
+    "image": "Use my image",
+    "imageHint": "A photo of anything: you can also drop it here or paste it. It is analysed on your device and never uploaded.",
+    "analysing": "Analysing the image…"
   },
   "gallery": {
     "firstSolids": "First solids",
@@ -27,12 +31,18 @@
     "fruit": "Pear",
     "portrait": "Three-quarter portrait",
     "laughing": "Front smile",
-    "mannequin": "Standing mannequin",
-    "hand": "Block hand",
-    "quadruped": "Quadruped",
+    "mannequin": "Standing figure",
+    "hand": "Relaxed hand",
     "bird": "Bird",
     "valley": "Valley",
-    "blocks": "Block world"
+    "blocks": "Block world",
+    "walking": "Walking figure",
+    "pointing": "Pointing hand",
+    "dog": "Dog",
+    "cat": "Cat",
+    "horse": "Horse",
+    "fish": "Fish",
+    "bust": "Bust"
   },
   "guide": {
     "label": "Drawing guide",
@@ -51,13 +61,15 @@
     "build": {
       "title": "Build it",
       "text": "Draw each volume as if it were transparent. Use the axes and ellipses to give it depth.",
-      "head": "Start with the sphere of the skull. Add the center line, the brow line and the base of the nose, then the large planes of the face.",
-      "creature": "Draw the skeleton with simple lines. Then wrap each segment with ovals and cylinders.",
       "landscape": "The gray gets lighter with distance. Group the shapes into foreground, middle ground and background, without details."
     },
     "contour": {
       "title": "Contour",
-      "text": "Go over the edges only. Press harder on lines that are close or in shadow and keep the rest light."
+      "text": "Go over the edges only. Press harder on lines that are close or in shadow and keep the rest light.",
+      "head": "Place eyes, nose and mouth on the axes, then go over the edge. Press harder on lines in shadow and keep the lit side soft.",
+      "creature": "Join the volumes with one continuous line. Press harder under the belly and where forms overlap.",
+      "figure": "Join the volumes with one continuous line. Where one muscle covers another, let one line pass in front of the other.",
+      "hand": "Join the segments with a single line and add only the creases of the knuckles and palm."
     },
     "shadow": {
       "title": "Light and shadow",
@@ -70,6 +82,29 @@
     "finish": {
       "title": "Finish",
       "text": "This is the complete model. Soften the transitions, add contrast where you want attention and erase the guide lines."
+    },
+    "skeleton": {
+      "title": "Skeleton",
+      "text": "Draw only the red lines and mark a dot at each joint. This sets the pose and the proportions.",
+      "figure": "Draw the line of the back first, then the tilt of shoulders and hips. Add arms and legs as lines. The figure is about seven and a half heads tall.",
+      "hand": "From the wrist, fan out four lines to the knuckles and follow each finger with its three segments. The thumb starts lower down.",
+      "creature": "Draw the spine from head to tail and hang the legs from it. Look at where each joint bends."
+    },
+    "volumes": {
+      "title": "Volumes",
+      "text": "Wrap each segment in a simple form: ovals and cylinders.",
+      "head": "Draw a sphere for the skull and hang a narrower oval from it for the face. No eyes or mouth yet.",
+      "figure": "Turn the chest and the hips into two ovals and join them at the waist. Arms and legs are tapering cylinders.",
+      "hand": "The palm is a rounded box. Each finger segment is a short cylinder and the base of the thumb is an oval.",
+      "creature": "Place a large oval for the chest and another for the hips. Join them with the belly, then add head and legs as simple forms."
+    },
+    "axes": {
+      "title": "Axes of the face",
+      "text": "Mark the centre line and the horizontal guides. The eyes sit halfway up, and brows, nose and chin are about evenly spaced. Curve the lines around the head."
+    },
+    "planes": {
+      "title": "Planes",
+      "text": "Simplify the face into planes: forehead, sides, cheekbones and jaw. Each change of direction is a change of tone."
     }
   }
 }

@@ -1,13 +1,37 @@
 {
   "creature": {
-    "add": "Agregar criatura",
+    "add": "Agregar animal o figura",
     "random": "Criatura aleatoria",
     "skeleton": "Mostrar esqueleto",
-    "archetype": "Arquetipo",
-    "archetypes": { "quadruped": "Cuadrúpedo", "biped": "Bípedo", "bird": "Ave", "fish": "Pez", "insect": "Insecto", "random": "Aleatorio" },
+    "archetype": "Tipo",
+    "archetypes": {
+      "dog": "Perro",
+      "cat": "Gato",
+      "horse": "Caballo",
+      "bird": "Ave",
+      "fish": "Pez",
+      "quadruped": "Cuadrúpedo inventado",
+      "biped": "Bípedo inventado",
+      "insect": "Insecto",
+      "figure": "Figura humana",
+      "hand": "Mano",
+      "random": "Aleatorio"
+    },
     "legs": "Pares de patas",
     "neck": "Cuello",
     "tail": "Cola",
-    "bulk": "Corpulencia"
+    "bulk": "Corpulencia",
+    "volumes": "Mostrar volúmenes simples",
+    "pose": "Pose",
+    "poses": {
+      "contrapposto": "Contrapposto",
+      "stand": "De pie",
+      "walk": "Caminando",
+      "reach": "Brazo en alto",
+      "relaxed": "Relajada",
+      "open": "Abierta",
+      "point": "Señalando",
+      "fist": "Puño"
+    }
   }
 }

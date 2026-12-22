@@ -5,7 +5,7 @@
     "organicPreset": { "rock": "Rock", "drop": "Drop", "apple": "Apple", "pear": "Pear", "lemon": "Lemon" },
     "intensity": "Intensity", "detail": "Detail", "scale": "Scale",
     "lathe": "Revolution object", "randomVase": "Random vase/bottle", "height": "Height", "profile": "Profile (drag points)",
-    "presets": "Composed shapes", "preset_stillLife": "Still life", "preset_mannequin": "Mannequin", "preset_blockHand": "Block hand", "preset_vase": "Vase",
+    "presets": "Composed shapes", "preset_stillLife": "Still life", "preset_mannequin": "Mannequin", "preset_hand": "Hand", "preset_vase": "Vase",
     "csg": "Intersections and cuts", "addCsg": "Add intersection study", "offset": "Offset of B", "showIntersection": "Show intersection (approximate)", "cut": "Plane cut", "cutAxis": "Cut axis", "cutOffset": "Cut position"
   }
 }

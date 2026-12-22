@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
 import type { SceneObject } from '../state/scene';
 import { EXPRESSIONS, HEAD_PARAM_SPECS, defaultHeadParams, headParamsFrom, randomHeadParams } from '../generators/heads/head';
-import { Check, Slider } from './controls';
+import { Check, Select, Slider } from './controls';
 
 const newHead = (params: Record<string, number | boolean>): SceneObject => ({
   id: crypto.randomUUID(),
@@ -43,8 +43,9 @@ export function HeadSection() {
           <Check label={t('head.guides')} checked={p.guides} onChange={(guides) => patch({ guides })} />
           <Check label={t('head.neck')} checked={p.neck} onChange={(neck) => patch({ neck })} />
           <Check label={t('head.torso')} checked={p.torso} onChange={(torso) => patch({ torso })} />
+          <Select label={t('head.hair')} value={String(p.hair)} options={['0', '1', '2', '3'].map((v) => ({ value: v, label: t(`head.hairStyle.${v}`) }))} onChange={(v) => patch({ hair: +v })} />
           {(Object.keys(HEAD_PARAM_SPECS) as (keyof typeof HEAD_PARAM_SPECS)[])
-            .filter((k) => !(EXPRESSIONS as readonly string[]).includes(k))
+            .filter((k) => k !== 'hair' && !(EXPRESSIONS as readonly string[]).includes(k))
             .map((k) => (
               <Slider key={k} label={t(`head.${k}`)} value={p[k]} {...HEAD_PARAM_SPECS[k]} onChange={(v) => patch({ [k]: v })} />
             ))}

@@ -18,9 +18,10 @@ function placeHighlight(e: ThreeEvent<MouseEvent>) {
   useSceneStore.getState().updateKeyLight({ azimuth, elevation });
 }
 
-type Extra = { clippingPlanes?: THREE.Plane[]; children?: ReactNode };
+/** `tinted`: the geometry's vertex colors multiply the object's color. */
+type Extra = { tinted?: boolean; clippingPlanes?: THREE.Plane[]; children?: ReactNode };
 
-export function Mesh({ o, geometry, clippingPlanes, children }: { o: SceneObject; geometry: THREE.BufferGeometry | null } & Extra) {
+export function Mesh({ o, geometry, tinted, clippingPlanes, children }: { o: SceneObject; geometry: THREE.BufferGeometry | null } & Extra) {
   const select = useSceneStore((s) => s.select);
   if (!geometry) return null;
   return (
@@ -38,7 +39,7 @@ export function Mesh({ o, geometry, clippingPlanes, children }: { o: SceneObject
         }
       }}
     >
-      <SceneMaterial color={o.material.color} roughness={o.material.roughness} clippingPlanes={clippingPlanes} />
+      <SceneMaterial color={o.material.color} roughness={o.material.roughness} tinted={tinted && !!geometry.attributes.color} clippingPlanes={clippingPlanes} />
       {children}
     </mesh>
   );
@@ -47,10 +48,10 @@ export function Mesh({ o, geometry, clippingPlanes, children }: { o: SceneObject
 const vec = (v: THREE.Vector3 | THREE.Euler): Vec3 => [v.x, v.y, v.z];
 const same = (a: Vec3, b: Vec3) => a.every((n, i) => Math.abs(n - b[i]) < 1e-6);
 
-export function Placed({ o, geometry, clippingPlanes, children }: { o: SceneObject; geometry: THREE.BufferGeometry | null } & Extra) {
+export function Placed({ o, geometry, tinted, clippingPlanes, children }: { o: SceneObject; geometry: THREE.BufferGeometry | null } & Extra) {
   const selected = useSceneStore((s) => s.selectedId === o.id);
   const mode = useUiStore((s) => s.transformMode);
-  const mesh = <Mesh o={o} geometry={geometry} clippingPlanes={clippingPlanes}>{children}</Mesh>;
+  const mesh = <Mesh o={o} geometry={geometry} tinted={tinted} clippingPlanes={clippingPlanes}>{children}</Mesh>;
   const { position, rotation, scale } = o.transform;
   if (!selected || o.locked) return <group position={position} rotation={rotation} scale={scale}>{mesh}</group>;
   return (

@@ -4,11 +4,12 @@ import type { Scene } from '../state/scene';
 import { liveScene } from '../scene/capture';
 import { usePracticeStore } from '../practice/practiceStore';
 import { useUiStore } from '../ui/uiStore';
-import { STEP_IDS, familyOf, withStep, type StepId } from './steps';
+import { familyOf, stepsFor, withStep, type StepId } from './steps';
 import type { SubjectSpec } from './subjects';
 
 type Active = {
   step: number;
+  steps: StepId[];
   base: Scene; // the scene with its own look, restored on exit
   spec: SubjectSpec | null; // null = guide over the user's own scene
   history: number; // undo steps that existed when the guide started
@@ -86,15 +87,15 @@ export const useGuideStore = create<GuideState>((set, get) => ({
     usePracticeStore.getState().stop();
     useSceneStore.getState().setScene(base);
     useSceneStore.getState().select(null);
-    const active: Active = { step: 0, base, spec, history: temporal.getState().pastStates.length, panelWasOpen };
-    applyLook(active, STEP_IDS[0]);
+    const active: Active = { step: 0, steps: stepsFor(familyOf(base)), base, spec, history: temporal.getState().pastStates.length, panelWasOpen };
+    applyLook(active, active.steps[0]);
     useUiStore.getState().set({ panelOpen: false });
     set({ active, startOpen: false, loading: false });
   },
   goTo: (step) => {
     const { active } = get();
-    if (!active || !STEP_IDS[step]) return;
-    applyLook(active, STEP_IDS[step]);
+    if (!active?.steps[step]) return;
+    applyLook(active, active.steps[step]);
     set({ active: { ...active, step } });
   },
   exit: () => {

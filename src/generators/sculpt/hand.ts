@@ -1,0 +1,82 @@
+import type { Vec3 } from '../../state/scene';
+import { mulberry32, range } from '../core/prng';
+import { FLOOR_CUT, blob, limb, type Bone, type Prim, type Sculpture } from './sculpt';
+
+export const HAND_POSES = ['relaxed', 'open', 'point', 'fist'] as const;
+export type HandPose = (typeof HAND_POSES)[number];
+
+const NAIL: Vec3 = [1.08, 0.95, 0.95];
+/** Knuckle x and y, phalanx lengths, thickness: index to little finger. */
+const FINGERS: [x: number, y: number, lens: Vec3, r: number][] = [
+  [0.33, 1.3, [0.44, 0.28, 0.2], 0.108],
+  [0.11, 1.36, [0.49, 0.32, 0.21], 0.112],
+  [-0.11, 1.32, [0.45, 0.3, 0.21], 0.106],
+  [-0.31, 1.2, [0.35, 0.21, 0.18], 0.092],
+];
+/** Bend of the three joints (radians), index to little finger. */
+const CURL: Record<HandPose, Vec3[]> = {
+  relaxed: [[0.25, 0.4, 0.25], [0.35, 0.5, 0.3], [0.45, 0.6, 0.35], [0.5, 0.6, 0.35]],
+  open: [[0.02, 0.08, 0.05], [0, 0.06, 0.05], [0.02, 0.08, 0.05], [0.05, 0.1, 0.05]],
+  point: [[0.05, 0.08, 0.05], [1.35, 1.65, 0.9], [1.4, 1.65, 0.9], [1.4, 1.6, 0.9]],
+  fist: [[1.35, 1.65, 0.9], [1.4, 1.68, 0.9], [1.4, 1.66, 0.9], [1.38, 1.6, 0.9]],
+};
+const THUMB: Record<HandPose, Vec3[]> = {
+  relaxed: [[0.3, 0.42, 0.1], [0.56, 0.78, 0.3], [0.66, 1.08, 0.42], [0.66, 1.33, 0.47]],
+  open: [[0.3, 0.42, 0.08], [0.66, 0.72, 0.16], [0.92, 0.95, 0.2], [1.1, 1.14, 0.2]],
+  point: [[0.3, 0.42, 0.1], [0.5, 0.78, 0.34], [0.3, 1.0, 0.56], [0.06, 1.08, 0.62]],
+  fist: [[0.3, 0.42, 0.1], [0.52, 0.78, 0.36], [0.32, 1.0, 0.6], [0.06, 1.06, 0.66]],
+};
+
+/** Right hand standing on its wrist, fingers up, palm towards +z. About 2.4 tall. */
+export function sculptHand(pose: HandPose, seed: number): Sculpture {
+  const rng = mulberry32(seed);
+  const prims: Prim[] = [], bones: Bone[] = [];
+  const wrist: Vec3 = [0, 0.4, -0.02];
+  prims.push(
+    ...[-1, 1].flatMap((s) => [
+      limb([s * 0.13, -0.3, -0.02], [s * 0.1, 0.36, -0.02], 0.19, 0.145, { k: 0.12 }), // forearm
+      limb([s * 0.1, 0.36, -0.02], [s * 0.22, 0.75, -0.01], 0.145, 0.15, { k: 0.1 }),
+    ]),
+    blob([0.01, 0.86, -0.01], [0.44, 0.52, 0.17], { k: 0.16 }),
+    blob([0.22, 0.68, 0.1], [0.2, 0.33, 0.17], { rot: [0, 0, -0.45], k: 0.12 }), // thumb mound
+    blob([-0.27, 0.66, 0.07], [0.15, 0.34, 0.14], { k: 0.12 }), // heel of the hand
+    limb([-0.3, 1.1, 0.05], [0.3, 1.2, 0.06], 0.1, 0.11, { k: 0.1 }), // pad under the fingers
+    blob([0, 0.88, 0.26], [0.16, 0.26, 0.09], { op: 'carve', k: 0.14 }), // hollow of the palm
+    limb([-0.2, 0.43, 0.24], [0.2, 0.43, 0.24], 0.02, 0.02, { op: 'carve', k: 0.05, detail: true }),
+  );
+  bones.push([[0, 0.05, 0], wrist]);
+  FINGERS.forEach(([x, y, lens, r], f) => {
+    let p: Vec3 = [x, y, 0], a = 0;
+    const splay = (pose === 'open' ? 0.2 : 0.07) * ((x - 0.01) / 0.33) + range(rng, -0.03, 0.03);
+    bones.push([wrist, p]);
+    prims.push(limb([x * 0.55, 0.62, -0.1], [x, y - 0.03, -0.05], 0.07, r * 0.9, { k: 0.12 }), blob([x, y, -0.05], [r, r, r], { k: 0.06, detail: true }));
+    lens.forEach((len, i) => {
+      a += CURL[pose][f][i] * (pose === 'relaxed' ? range(rng, 0.7, 1.3) : 1);
+      const dir: Vec3 = [Math.sin(splay) * Math.cos(a), Math.cos(splay) * Math.cos(a), Math.sin(a)];
+      const q: Vec3 = [p[0] + dir[0] * len, p[1] + dir[1] * len, p[2] + dir[2] * len];
+      const r0 = r * (1 - 0.1 * i), r1 = r * (0.9 - 0.1 * i);
+      prims.push(limb(p, q, r0, i === 2 ? r1 * 0.95 : r1, { k: i ? 0.008 : 0.05 }));
+      const back: Vec3 = [0, -Math.sin(a), Math.cos(a)]; // towards the palm side
+      if (i < 2) prims.push(blob([q[0], q[1] - back[1] * r * 0.12, q[2] - back[2] * r * 0.12], [r1 * 1.04, r1 * 0.9, r1 * 1.0], { k: 0.02, detail: true }));
+      // Fleshy pad of each segment and the crease below it.
+      const mid: Vec3 = [p[0] + dir[0] * len * 0.55, p[1] + dir[1] * len * 0.55, p[2] + dir[2] * len * 0.55];
+      prims.push(blob([mid[0], mid[1] + back[1] * r0 * 0.3, mid[2] + back[2] * r0 * 0.3], [r0 * 0.8, len * 0.42, r0 * 0.74], { rot: [a, 0, -splay], k: 0.03, detail: true }));
+      if (i === 2) {
+        const n: Vec3 = [p[0] + dir[0] * len * 0.82, p[1] + dir[1] * len * 0.82, p[2] + dir[2] * len * 0.82];
+        prims.push(blob([n[0], n[1] - back[1] * r1 * 0.78, n[2] - back[2] * r1 * 0.78], [r1 * 0.62, len * 0.4, r1 * 0.26], { rot: [a, 0, -splay], k: 0.006, detail: true, tint: NAIL }));
+      }
+      bones.push([p, q]);
+      p = q;
+    });
+  });
+  const t = THUMB[pose], tr = [0.15, 0.13, 0.115, 0.085];
+  for (let i = 0; i < 3; i++) {
+    prims.push(limb(t[i], t[i + 1], tr[i], tr[i + 1], { k: i ? 0.008 : 0.12 }));
+    bones.push([t[i], t[i + 1]]);
+  }
+  bones.push([wrist, t[0]]);
+  // Web between thumb and index finger.
+  prims.push(limb([0.36, 0.98, 0.04], [t[1][0] - 0.04, t[1][1] + 0.05, t[1][2] - 0.04], 0.07, 0.07, { k: 0.12 }));
+  prims.push(FLOOR_CUT);
+  return { prims, bones };
+}

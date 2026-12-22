@@ -5,7 +5,7 @@
     "organicPreset": { "rock": "Roca", "drop": "Gota", "apple": "Manzana", "pear": "Pera", "lemon": "Limón" },
     "intensity": "Intensidad", "detail": "Detalle", "scale": "Escala",
     "lathe": "Objeto por revolución", "randomVase": "Jarrón/botella aleatorio", "height": "Altura", "profile": "Perfil (arrastra los puntos)",
-    "presets": "Formas compuestas", "preset_stillLife": "Bodegón", "preset_mannequin": "Maniquí", "preset_blockHand": "Mano de bloques", "preset_vase": "Jarrón",
+    "presets": "Formas compuestas", "preset_stillLife": "Bodegón", "preset_mannequin": "Maniquí", "preset_hand": "Mano", "preset_vase": "Jarrón",
     "csg": "Intersecciones y cortes", "addCsg": "Agregar estudio de intersección", "offset": "Desplazamiento de B", "showIntersection": "Mostrar intersección (aproximada)", "cut": "Corte por plano", "cutAxis": "Eje del corte", "cutOffset": "Posición del corte"
   }
 }

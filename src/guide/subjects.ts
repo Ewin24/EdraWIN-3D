@@ -4,14 +4,17 @@ import { primitiveHeight, primitiveRadius } from '../generators/primitives';
 import { PRESETS } from '../generators/shapes/presets';
 import { ORGANIC_PRESETS } from '../generators/shapes/organic';
 import { randomHeadParams } from '../generators/heads/head';
-import { ARCHETYPES, randomCreatureParams } from '../generators/creatures/creature';
+import { randomCreatureParams } from '../generators/creatures/creature';
+import { ANIMALS, type Animal } from '../generators/sculpt/animals';
 import { suggestComposition, toWorldParams } from '../generators/world/world';
 import { generateWorldAsync } from '../workers/world';
 import { LIGHT_PRESETS } from '../lighting/presets';
 import { viewPosition, type QuickView } from '../scene/camera/math';
 
-export const SUBJECT_KINDS = ['shapes', 'stillLife', 'head', 'figure', 'creature', 'landscape'] as const;
-export type SubjectKind = (typeof SUBJECT_KINDS)[number] | 'vase' | 'hand' | 'fruit';
+export const SUBJECT_KINDS = ['shapes', 'stillLife', 'head', 'figure', 'hand', 'creature', 'landscape'] as const;
+export type SubjectKind = (typeof SUBJECT_KINDS)[number] | 'vase' | 'fruit';
+
+export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000_000;
 
 /** Everything needed to rebuild a ready-to-draw scene. Same spec, same scene. */
 export type SubjectSpec = {
@@ -37,15 +40,15 @@ function objectsFor({ kind, seed, params }: SubjectSpec): SceneObject[] {
     case 'stillLife':
       return PRESETS.stillLife(seed);
     case 'figure':
-      return PRESETS.mannequin(seed);
+      return PRESETS.mannequin(seed).map((o) => ({ ...o, params: { ...o.params, ...params } }));
     case 'hand':
-      return PRESETS.blockHand(seed);
+      return PRESETS.hand(seed).map((o) => ({ ...o, params: { ...o.params, ...params } }));
     case 'vase':
       return PRESETS.vase(seed);
     case 'head':
       return [one(kind, 'head', seed, { ...randomHeadParams(seed), neck: true, ...params }, '#d9b8a0')];
     case 'creature':
-      return [one(kind, 'creature', seed, { ...randomCreatureParams(seed), archetype: ARCHETYPES[seed % ARCHETYPES.length], ...params }, '#a8b08c')];
+      return [one(kind, 'creature', seed, { ...randomCreatureParams(seed), archetype: ANIMALS[seed % ANIMALS.length], ...params }, '#b59a7a')];
     case 'fruit':
       return [one(kind, 'organic', seed, { preset: ORGANIC_PRESETS[seed % ORGANIC_PRESETS.length], intensity: 0.3, detail: 4, scale: 1, seed, ...params }, '#b8a58c')];
     case 'landscape':
@@ -56,7 +59,7 @@ function objectsFor({ kind, seed, params }: SubjectSpec): SceneObject[] {
 /** Centre and radius to frame. Primitives are measured; the rest have a known size. */
 export function frameOf(kind: SubjectKind, objects: SceneObject[]): { target: Vec3; radius: number } {
   if (kind !== 'shapes') {
-    const [y, radius] = SIZE[kind] ?? [1, 1.5];
+    const [y, radius] = (kind === 'creature' && ANIMAL_SIZE[objects[0].params.archetype as Animal]) || (objects[0].params.torso && BUST) || SIZE[kind] || [1, 1.5];
     return { target: [0, y, 0], radius };
   }
   let top = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -74,15 +77,24 @@ export function frameOf(kind: SubjectKind, objects: SceneObject[]): { target: Ve
 }
 const SIZE: Partial<Record<SubjectKind, [y: number, radius: number]>> = {
   stillLife: [0.4, 3],
-  figure: [1.3, 1.4],
-  hand: [0.1, 1.1],
-  head: [1.3, 1.4],
-  creature: [0.7, 1.35],
+  figure: [1.32, 1.4],
+  hand: [1.15, 1.25],
+  head: [1.4, 1.35],
+  creature: [0.7, 1.3],
   vase: [1, 1.2],
   fruit: [1, 1.5],
 };
 
-const VIEW: Partial<Record<SubjectKind, QuickView>> = { figure: 'front', head: 'front' };
+const BUST: [y: number, radius: number] = [1.65, 1.75];
+const ANIMAL_SIZE: Record<Animal, [y: number, radius: number]> = {
+  dog: [0.72, 1.05],
+  cat: [0.75, 1.1],
+  horse: [0.85, 1.15],
+  bird: [0.6, 0.78],
+  fish: [0.45, 0.8],
+};
+
+const VIEW: Partial<Record<SubjectKind, QuickView>> = { figure: 'front', hand: 'front', head: 'front' };
 
 export async function buildSubject(spec: SubjectSpec): Promise<Scene> {
   const base = defaultScene();
