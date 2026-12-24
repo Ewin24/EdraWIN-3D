@@ -12,6 +12,8 @@ import { CameraRig } from './camera/CameraRig';
 import { Objects } from './Objects';
 import { capture } from './capture';
 import { GuideCamera } from '../guide/GuideCamera';
+import { useGuideStore } from '../guide/guideStore';
+import { usePhotoStore } from '../photo/photoStore';
 import { EnvironmentLayer } from '../environment/EnvironmentLayer';
 
 function CaptureRef() {
@@ -46,6 +48,10 @@ export function Viewport() {
   const effects = useSceneStore((s) => composerNeeded(s.scene.render) || s.scene.render.constructionLines);
   const dpr = useUiStore((s) => s.quality.dpr);
   const select = useSceneStore((s) => s.select);
+  // Behind the start menu or the image guide, or while a model is prepared, nobody sees the scene. Drawing it nonstop there wastes battery, and
+  // browsers that skip hidden canvases let the frames pile up until the page freezes.
+  const menu = useGuideStore((s) => s.startOpen || s.loading);
+  const photo = usePhotoStore((s) => s.active !== null);
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -57,7 +63,7 @@ export function Viewport() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
-    <Canvas shadows="variance" dpr={[1, dpr]} gl={{ preserveDrawingBuffer: false }}
+    <Canvas frameloop={menu || photo ? 'demand' : 'always'} shadows="variance" dpr={[1, dpr]} gl={{ preserveDrawingBuffer: false }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
       }} onPointerMissed={() => select(null)}>

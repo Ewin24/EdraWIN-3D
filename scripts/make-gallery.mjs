@@ -1,10 +1,10 @@
 // Renders public/gallery/<id>.jpg from the app itself. Needs a running server:
-//   npm run dev   then   node scripts/make-gallery.mjs [http://localhost:5173] [id ...]
+//   npm run dev   then   node scripts/make-gallery.mjs [http://localhost:5173/app/] [id ...]
 import { mkdirSync } from 'node:fs';
 import process from 'node:process';
 import { chromium } from '@playwright/test';
 
-const [url = 'http://localhost:5173', ...only] = process.argv.slice(2);
+const [url = 'http://localhost:5173/app/', ...only] = process.argv.slice(2);
 mkdirSync('public/gallery', { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader'] });
 const newPage = () => browser.newPage({ viewport: { width: 480, height: 360 }, locale: 'en-US' });

@@ -10,13 +10,14 @@ import { AidsProbe } from './AidsProbe';
 export function CameraRig() {
   const cam = useSceneStore((s) => s.scene.camera);
   const get = useThree((s) => s.get);
+  const controls = useThree((s) => s.controls); // replaced with a fresh one, aimed at the origin, whenever the default camera changes
   useEffect(() => {
-    const { camera, controls } = get();
+    const { camera } = get();
     camera.position.set(...cam.position);
     const orbit = controls as unknown as OrbitControlsImpl | null;
     orbit?.target.set(...cam.target);
     orbit?.update();
-  }, [cam.type, cam.position, cam.target, get]);
+  }, [cam.type, cam.position, cam.target, controls, get]);
   return (
     <>
       {cam.type === 'perspective' ? (

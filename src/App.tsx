@@ -26,6 +26,23 @@ export default function App() {
   const photoGuide = usePhotoStore((s) => s.active !== null);
   const guiding = modelGuide || photoGuide;
   useEffect(() => {
+    // Link from the landing page: /app/?draw=<gallery id> starts that guide.
+    const draw = new URLSearchParams(location.search).get('draw');
+    if (!draw) return;
+    history.replaceState(null, '', location.pathname); // reloading must not start it again
+    if (draw === 'none') return; // straight to the studio
+    useGuideStore.setState({ loading: true });
+    void import('./guide/gallery').then(({ GALLERY }) => {
+      const { start, openStart } = useGuideStore.getState();
+      const entry = GALLERY.find((g) => g.id === draw);
+      if (!entry) {
+        useGuideStore.setState({ loading: false });
+        return openStart();
+      }
+      return start(entry.spec, entry.id).then(() => useGuideStore.getState().failed && useGuideStore.setState({ startOpen: true }));
+    });
+  }, []);
+  useEffect(() => {
     // Shared link: load it and make it the undo baseline.
     void loadSceneFromLocation(location).then((shared) => {
       if (!shared) return;

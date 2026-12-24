@@ -8,7 +8,20 @@ body,
   overflow: hidden;
 }
 
-:root { font-family: system-ui, sans-serif; font-size: 14px; color: #222; }
+/* Same identity as the landing page (src/landing/landing.css): the two leads of a bicolour pencil on paper. */
+:root {
+  --blue: #8fcdea;
+  --lead: #1d5fa8;
+  --red: #d42a1c;
+  --ink: #1d2023;
+  font: 15px/1.4 'Familjen Grotesk Variable', 'Trebuchet MS', sans-serif;
+  color: var(--ink);
+}
+button, select, input { font: inherit; color: inherit; }
+button, select { padding: 4px 10px; border: 1px solid var(--ink); border-radius: 3px; background: #fff; cursor: pointer; }
+button:hover:not(:disabled) { background: #e3f2fa; }
+button:disabled { border-color: #999; color: #6a6a6a; cursor: default; }
+input[type='range'], input[type='checkbox'] { accent-color: var(--lead); }
 .viewport { position: fixed; inset: 0; }
 .grid-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .grid-overlay line { stroke: rgba(255, 0, 0, 0.8); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -18,6 +31,7 @@ body,
 }
 .panel.closed { display: none; }
 .panel h1 { font-size: 16px; margin: 4px 0 8px; }
+.panel h1 a { color: inherit; }
 .panel-toggle { position: fixed; top: 8px; right: 328px; z-index: 2; }
 .panel.closed ~ .panel-toggle, .panel-toggle[aria-expanded='false'] { right: 8px; }
 details { border-top: 1px solid #ddd; padding: 6px 0; }
@@ -27,7 +41,7 @@ summary { cursor: pointer; font-weight: 600; }
 .check { display: block; margin: 6px 0; }
 .hint { font-size: 12px; color: #555; margin: 2px 0; }
 .warn { color: #a40; }
-button[aria-pressed='true'] { background: #cde; }
+button[aria-pressed='true'] { background: var(--blue); }
 .light-pad { width: 120px; height: 120px; display: block; margin: 6px 0; touch-action: none; cursor: crosshair; }
 .light-pad circle { fill: #eee; stroke: #888; }
 .light-pad .ring { fill: none; stroke-dasharray: 3 3; }
@@ -35,29 +49,31 @@ button[aria-pressed='true'] { background: #cde; }
 .saved { list-style: none; padding: 0; }
 .saved li { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
 .saved span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-:focus-visible { outline: 2px solid #06c; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--lead); outline-offset: 2px; }
 @media (max-width: 767px) {
   .panel { top: auto; left: 0; width: auto; max-height: 45vh; border-left: 0; border-top: 1px solid #ccc; }
   .panel-toggle { top: 8px; right: 8px; }
 }
 
-.primary { font-weight: 600; background: #06c; color: #fff; border: 1px solid #06c; border-radius: 4px; padding: 4px 14px; }
+.primary { font-weight: 600; background: var(--red); color: #fff; border: 1px solid var(--red); border-radius: 3px; padding: 4px 14px; }
+.primary:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+.primary:disabled { background: #fff; }
 .panel .primary { width: 100%; padding: 8px; }
-.start { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 16px 20px 0; border: 0; border-radius: 10px; color: #222; background: #fff; }
-.start::backdrop { background: rgba(0, 0, 0, 0.45); }
-.start h2 { margin: 0 0 4px; font-size: 22px; }
-.start h3 { margin: 18px 0 2px; font-size: 16px; }
-.start p { margin: 0 0 10px; }
+.start { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 16px 20px 0; border: 0; border-radius: 4px; color: var(--ink); background: linear-gradient(var(--blue) 230px, #fff 0) local; }
+.start::backdrop { background: var(--ink); }
+.start h2 { margin: 8px 0 6px; font-size: clamp(30px, 5vw, 44px); line-height: 1; letter-spacing: -0.025em; }
+.start h3 { margin: 18px 0 2px; font-size: 24px; letter-spacing: -0.015em; }
+.start p { margin: 0 0 14px; font-size: 16px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-.card { padding: 0 0 8px; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; background: #fafafa; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.card:hover { border-color: #06c; }
+.card { padding: 0 0 8px; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.card:hover:not(:disabled) { outline: 2px solid var(--red); }
 .card:disabled { opacity: 0.6; cursor: progress; }
 .card img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 6px; background: #e8e8e8; }
 .start-actions { position: sticky; bottom: 0; margin: 14px -20px 0; padding: 10px 20px; background: #fff; border-top: 1px solid #ddd; }
-.own-image { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; padding: 12px; border: 2px dashed #8a8a8a; border-radius: 8px; }
-.file { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 6px; cursor: pointer; }
+.own-image { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; padding: 14px; border: 2px dashed var(--ink); border-radius: 3px; background: #fff; }
+.file { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 3px; cursor: pointer; }
 .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.file:focus-within { outline: 3px solid #1450b8; outline-offset: 2px; }
+.file:focus-within { outline: 3px solid var(--lead); outline-offset: 2px; }
 .guide-open { position: fixed; top: 8px; left: 8px; min-height: 36px; padding: 0 14px; }
 /* The guide takes the panel's place and the viewport shrinks, so it never covers the subject. */
 .viewport.guided { right: 340px; }
@@ -72,7 +88,7 @@ button[aria-pressed='true'] { background: #cde; }
   .guided ~ .panel-toggle { bottom: calc(42dvh + 8px); }
   .guided ~ .panel-toggle[aria-expanded='false'] { right: 8px; }
 }
-.guide h2 { margin: 0 0 4px; font-size: 17px; }
+.guide h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.1; letter-spacing: -0.015em; }
 .guide h2:focus { outline: none; }
 .guide p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; }
 .start button:not(.card), .guide button { min-height: 36px; }

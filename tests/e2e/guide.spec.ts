@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('two clicks from opening the app to the second drawing step', async ({ page }) => {
   test.slow(); // eight steps drawn by a software renderer
-  await page.goto('/');
+  await page.goto('/app/');
   await page.getByRole('button', { name: /^Head / }).click();
   const guide = page.getByRole('region', { name: 'Drawing guide' });
   await expect(guide.getByRole('heading')).toContainText('Step 1 of 8');
@@ -32,14 +32,14 @@ test('two clicks from opening the app to the second drawing step', async ({ page
 });
 
 test('a gallery scene opens with its guide', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/app/');
   await page.getByRole('button', { name: /^Vase / }).click();
   await expect(page.getByRole('region', { name: 'Drawing guide' })).toBeVisible();
 });
 
 test('any image becomes a step-by-step guide, and a file that is not an image is refused', async ({ page }) => {
   test.slow();
-  await page.goto('/');
+  await page.goto('/app/');
   const input = page.getByLabel('Use my image');
   await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   await expect(page.getByRole('dialog').getByRole('status')).toContainText(/image/i);

@@ -36,7 +36,7 @@ export function Panel() {
         {open ? t('panel.hide') : t('panel.show')}
       </button>
       <aside id="panel" className={open ? 'panel' : 'panel closed'} aria-label={t('panel.label')}>
-        <h1>{t('app.title')}</h1>
+        <h1><a href={i18n.language === 'en' ? '/en/' : '/'}>{t('app.title')}</a></h1>
         <div className="row">
           <button type="button" onClick={undo} disabled={!canUndo}>{t('undo')}</button>
           <button type="button" onClick={redo} disabled={!canRedo}>{t('redo')}</button>
