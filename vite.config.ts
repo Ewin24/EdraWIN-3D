@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -32,23 +33,42 @@ const analytics = (): Plugin => {
   };
 };
 
+// The landing page is static HTML in two languages: / and /en/ are filled in from one template at build time.
+const landing = (): Plugin => ({
+  name: 'landing',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html, { path }) => {
+      const lang = { '/index.html': 'es', '/en/index.html': 'en' }[path];
+      if (!lang) return html;
+      const text = JSON.parse(readFileSync(`src/landing/${lang}.json`, 'utf8')) as Record<string, string>;
+      return readFileSync('src/landing/page.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
+        if (text[key] === undefined) throw new Error(`src/landing/${lang}.json: missing "${key}"`);
+        return text[key];
+      });
+    },
+  },
+});
+
 // ponytail: plain Vite build; @cloudflare/vite-plugin v2 no longer reads wrangler.jsonc.
 export default defineConfig({
   plugins: [
     react(),
+    landing(),
     analytics(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: null, // src/main.tsx registers it: the landing page must not download the whole app
       devOptions: { enabled: false },
       manifest: {
         name: 'Sketch Playground 3D',
         short_name: 'Sketch 3D',
         lang: 'es',
-        theme_color: '#2b2b2b',
-        background_color: '#2b2b2b',
+        theme_color: '#8fcdea',
+        background_color: '#8fcdea',
         display: 'standalone',
-        start_url: '/',
+        id: '/',
+        start_url: '/app/',
         icons: [
           icon('/icons/icon-192.png', '192x192'),
           icon('/icons/icon-512.png', '512x512'),
@@ -58,6 +78,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,json}'],
+        globIgnores: ['**/*cyrillic*', '**/*vietnamese*'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
@@ -76,7 +97,7 @@ export default defineConfig({
       },
     }),
   ],
-  build: { outDir: 'dist/client' },
+  build: { outDir: 'dist/client', rolldownOptions: { input: ['index.html', 'en/index.html', 'app/index.html'] } },
   // Playwright specs in tests/e2e run with `npm run e2e`, not Vitest.
   test: { environment: 'node', exclude: ['**/node_modules/**', 'tests/e2e/**'] },
 });

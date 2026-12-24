@@ -4,6 +4,7 @@ A browser app for drawing practice: build or generate a 3D scene, light it, and 
 
 ## Features
 
+- **Landing page** at `/` (Spanish) and `/en/`: static HTML with pictures rendered by the app itself. The app lives at `/app/`; `/app/?draw=<gallery id>` opens a guide directly.
 - **Start screen and guides:** pick a subject or a gallery scene and get a step-by-step drawing guide with its own stages (a head goes from skull ball to axes, planes, contour and values; a figure from skeleton to volumes). The menu comes back when a guide ends and is always one click away.
 - **Made for drawing on paper:** every step has two to four short tasks to tick off, a self-check, the usual mistake and a rough time. The reference sits in a frame with the proportions of your sheet and a labelled 3x3 grid; the view stays locked, and touching a square enlarges it. Skeletons and face axes are drawn stroke by stroke. You can peek at the finished model, lay a photo of your own drawing over it to compare (it never leaves the device), and continue later where you left off.
 - **Your own image:** pick, drop or paste any picture and it becomes eight steps, from big masses to contour, values, base colors with a palette, and finish. It is analysed in the browser and never uploaded.
@@ -32,6 +33,7 @@ npm run dev
 | `npm run preview` | Serve the build (no Worker API) |
 | `npm test` | Vitest unit tests |
 | `npm run e2e` | Playwright on Chromium (`npx playwright install chromium` first; `E2E_ALL=1` adds Firefox and WebKit) |
+| `node scripts/make-landing.mjs` | Re-render the landing page pictures (dev server running) after changing models or guide steps |
 | `node scripts/make-gallery.mjs` | Re-render the gallery thumbnails (dev server running) after editing `src/guide/gallery.ts` |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
 | `npm run deploy` | `wrangler deploy` (build first) |
@@ -40,7 +42,7 @@ To run the API locally: `npm run build && npx wrangler dev`.
 
 ## Architecture
 
-A React app with react-three-fiber (three.js) and a Zustand store holding one serializable scene, with undo history in zundo. `src/generators` turns seeds and parameters into geometry (terrain, worlds and sculpted bodies run in Web Workers; `src/generators/sculpt` melts simple volumes into one skin), `src/photo` turns an image into drawing steps, `src/scene` renders it, `src/ui` is the control panel. `worker/index.ts` is a small Cloudflare Worker: `GET /api/daily`, `POST /api/scenes` and `GET /api/scenes/:id` (short links in KV).
+A React app with react-three-fiber (three.js) and a Zustand store holding one serializable scene, with undo history in zundo. `src/generators` turns seeds and parameters into geometry (terrain, worlds and sculpted bodies run in Web Workers; `src/generators/sculpt` melts simple volumes into one skin), `src/photo` turns an image into drawing steps, `src/scene` renders it, `src/ui` is the control panel. `src/landing` holds the landing page: one template and one JSON of texts per language, filled in at build time by `vite.config.ts`. `worker/index.ts` is a small Cloudflare Worker: `GET /api/daily`, `POST /api/scenes` and `GET /api/scenes/:id` (short links in KV).
 
 ## Deploying to Cloudflare
 

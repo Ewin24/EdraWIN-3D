@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Links shared before the app moved to /app/ keep working.
+      if (/^#s=/.test(location.hash) || /[?&]s=/.test(location.search)) location.replace('/app/' + location.search + location.hash);
+    </script>
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:type" content="website" />
+    <link vite-ignore rel="alternate" hreflang="es" href="/" />
+    <link vite-ignore rel="alternate" hreflang="en" href="/en/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#8fcdea" />
+    <link rel="stylesheet" href="/src/landing/landing.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{{skip}}</a>
+    <header>
+      <a class="brand" href="{{home}}"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" fill="#fff" stroke="#1d2023" stroke-width="2"/><path d="M11 2v28M21 2v28M2 11h28M2 21h28" stroke="#1d2023" stroke-width="1" opacity=".35"/><path d="M16 6a10 10 0 0 0 0 20" fill="none" stroke="#1d5fa8" stroke-width="2.6"/><path d="M16 6a10 10 0 0 1 0 20z" fill="#d42a1c"/></svg> Sketch Playground 3D</a>
+      <nav aria-label="{{nav}}">
+        <a href="#how">{{navHow}}</a>
+        <a href="#models">{{navSubjects}}</a>
+        <a href="#image">{{navImage}}</a>
+      </nav>
+      <a class="lang" href="{{otherUrl}}" hreflang="{{other}}" lang="{{other}}">{{otherName}}</a>
+      <a class="go small" href="/app/">{{start}}</a>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="pitch">
+          <h1>{{h1}}</h1>
+          <p>{{sub}}</p>
+          <p><a class="go" href="/app/">{{start}}</a></p>
+          <p class="free">{{free}}</p>
+        </div>
+        <div class="desk">
+          <div class="sheet" role="group" aria-label="{{sheet}}">
+          <button type="button" data-step="5" aria-label="{{square}} A1, {{stepWord}} 5: {{s5}}" style="background-image:url(/landing/portrait-5.webp);background-position:0% 0%"><span aria-hidden="true">A1</span></button>
+          <button type="button" data-step="2" aria-label="{{square}} B1, {{stepWord}} 2: {{s2}}" style="background-image:url(/landing/portrait-2.webp);background-position:50% 0%"><span aria-hidden="true">B1</span></button>
+          <button type="button" data-step="3" aria-label="{{square}} C1, {{stepWord}} 3: {{s3}}" style="background-image:url(/landing/portrait-3.webp);background-position:100% 0%"><span aria-hidden="true">C1</span></button>
+          <button type="button" data-step="4" aria-label="{{square}} A2, {{stepWord}} 4: {{s4}}" style="background-image:url(/landing/portrait-4.webp);background-position:0% 50%"><span aria-hidden="true">A2</span></button>
+          <button type="button" data-step="8" aria-label="{{square}} B2, {{stepWord}} 8: {{s8}}" style="background-image:url(/landing/portrait-8.webp);background-position:50% 50%"><span aria-hidden="true">B2</span></button>
+          <button type="button" data-step="5" aria-label="{{square}} C2, {{stepWord}} 5: {{s5}}" style="background-image:url(/landing/portrait-5.webp);background-position:100% 50%"><span aria-hidden="true">C2</span></button>
+          <button type="button" data-step="6" aria-label="{{square}} A3, {{stepWord}} 6: {{s6}}" style="background-image:url(/landing/portrait-6.webp);background-position:0% 100%"><span aria-hidden="true">A3</span></button>
+          <button type="button" data-step="7" aria-label="{{square}} B3, {{stepWord}} 7: {{s7}}" style="background-image:url(/landing/portrait-7.webp);background-position:50% 100%"><span aria-hidden="true">B3</span></button>
+          <button type="button" data-step="1" aria-label="{{square}} C3, {{stepWord}} 1: {{s1}}" style="background-image:url(/landing/portrait-1.webp);background-position:100% 100%"><span aria-hidden="true">C3</span></button>
+          </div>
+          <div class="scrub">
+            <output for="scrub" data-steps="{{s1}}|{{s2}}|{{s3}}|{{s4}}|{{s5}}|{{s6}}|{{s7}}|{{s8}}" data-word="{{stepWord}}" data-square="{{square}}">{{hint}}</output>
+            <input id="scrub" type="range" min="1" max="8" value="1" aria-label="{{scrub}}" />
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <h2>{{howT}}</h2>
+        <ol class="steps">
+          <li>
+            <figure class="paper"><div class="ruled"><img src="/landing/portrait-2.webp" alt="{{how1Alt}}" loading="lazy" /></div><i>15 × 20 cm</i></figure>
+            <div><h3>{{how1T}}</h3><p>{{how1}}</p></div>
+          </li>
+          <li>
+            <figure class="zoom"><div role="img" aria-label="{{how2Alt}}"></div><i>{{noteT}}</i></figure>
+            <div><h3>{{how2T}}</h3><p>{{how2}}</p></div>
+          </li>
+          <li>
+            <figure class="mix">
+            <div><img src="/landing/portrait-8.webp" alt="{{how3Alt}}" loading="lazy" /><img class="mine" src="/landing/portrait-5.webp" alt="" loading="lazy" /></div>
+            <label><span>{{mix1}}</span><input id="mix" type="range" min="0" max="100" value="60" aria-label="{{how3Label}}" /><span>{{mix2}}</span></label>
+          </figure>
+            <div><h3>{{how3T}}</h3><p>{{how3}}</p></div>
+          </li>
+        </ol>
+        <svg width="0" height="0" aria-hidden="true"><filter id="hand"><feTurbulence baseFrequency=".012" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="26" /></filter></svg>
+      </section>
+
+      <section class="wall" id="models">
+        <h2>{{wallT}}</h2>
+        <p>{{wall}}</p>
+        <ul>
+        <li class="vase"><a href="/app/?draw=vase" style="--z:1.25"><span class="pic"><img src="/landing/vase-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/vase-done.webp" alt="" loading="lazy" /></span><b>{{vase}}</b> <small>{{easy}}</small></a></li>
+        <li class="table"><a href="/app/?draw=table" style="--z:1.25"><span class="pic"><img src="/landing/table-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/table-done.webp" alt="" loading="lazy" /></span><b>{{table}}</b> <small>{{mid}}</small></a></li>
+        <li class="bird"><a href="/app/?draw=bird" style="--z:1.7"><span class="pic"><img src="/landing/bird-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/bird-done.webp" alt="" loading="lazy" /></span><b>{{bird}}</b> <small>{{mid}}</small></a></li>
+        <li class="valley"><a href="/app/?draw=valley" style="--z:1"><span class="pic"><img src="/landing/valley-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/valley-done.webp" alt="" loading="lazy" /></span><b>{{valley}}</b> <small>{{mid}}</small></a></li>
+        <li class="walking"><a href="/app/?draw=walking" style="--z:1"><span class="pic"><img src="/landing/walking-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/walking-done.webp" alt="" loading="lazy" /></span><b>{{walking}}</b> <small>{{hard}}</small></a></li>
+        <li class="pointing"><a href="/app/?draw=pointing" style="--z:1.05"><span class="pic"><img src="/landing/pointing-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/pointing-done.webp" alt="" loading="lazy" /></span><b>{{pointing}}</b> <small>{{hard}}</small></a></li>
+        <li class="portrait"><a href="/app/?draw=portrait" style="--z:1"><span class="pic"><img src="/landing/portrait-5.webp" alt="" loading="lazy" /><img class="over" src="/landing/portrait-8.webp" alt="" loading="lazy" /></span><b>{{portrait}}</b> <small>{{hard}}</small></a></li>
+        <li class="horse"><a href="/app/?draw=horse" style="--z:1.8"><span class="pic"><img src="/landing/horse-line.webp" alt="" loading="lazy" /><img class="over" src="/landing/horse-done.webp" alt="" loading="lazy" /></span><b>{{horse}}</b> <small>{{hard}}</small></a></li>
+        </ul>
+      </section>
+
+      <section class="image" id="image">
+        <div class="lead"><h2>{{imgT}}</h2><p>{{img}}</p></div>
+        <ol>
+          <li><img src="/landing/valley-done.webp" alt="" loading="lazy" />{{img1}}</li>
+          <li><img src="/landing/image-masses.webp" alt="" loading="lazy" />{{img2}}</li>
+          <li><img src="/landing/image-line.webp" alt="" loading="lazy" />{{img3}}</li>
+          <li><img src="/landing/image-colors.webp" alt="" loading="lazy" />{{img4}}</li>
+        </ol>
+        <div class="palette" role="img" aria-label="{{palette}}"><span style="background:#364d2b"></span><span style="background:#684d32"></span><span style="background:#4b6c89"></span><span style="background:#5d7c3d"></span><span style="background:#6b816d"></span><span style="background:#9ea460"></span><span style="background:#bfb698"></span><span style="background:#dbe3e7"></span></div>
+      </section>
+
+      <section class="own">
+        <figure>
+          <img id="lit" src="/landing/light-3.webp" alt="{{lightAlt}}" loading="lazy" />
+          <input id="light" type="range" min="1" max="5" value="3" aria-label="{{lightLabel}}" />
+        </figure>
+        <div>
+          <h2>{{ownT}}</h2>
+          <p>{{own}}</p>
+          <dl>
+            <div><dt>{{own1}}</dt><dd>{{own1d}}</dd></div>
+            <div><dt>{{own2}}</dt><dd>{{own2d}}</dd></div>
+            <div><dt>{{own3}}</dt><dd>{{own3d}}</dd></div>
+            <div><dt>{{own4}}</dt><dd>{{own4d}}</dd></div>
+          </dl>
+          <p><a href="/app/?draw=none">{{ownLink}}</a></p>
+        </div>
+      </section>
+
+      <section class="end">
+        <h2>{{endT}}</h2>
+        <p>{{end}}</p>
+        <p><a class="go" href="/app/">{{start}}</a> <a class="alt" href="/app/?draw=vase">{{endVase}}</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <span class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" fill="#fff" stroke="#1d2023" stroke-width="2"/><path d="M11 2v28M21 2v28M2 11h28M2 21h28" stroke="#1d2023" stroke-width="1" opacity=".35"/><path d="M16 6a10 10 0 0 0 0 20" fill="none" stroke="#1d5fa8" stroke-width="2.6"/><path d="M16 6a10 10 0 0 1 0 20z" fill="#d42a1c"/></svg> Sketch Playground 3D</span>
+      <p>{{privacy}}</p>
+      <a href="https://github.com/Ewin24/EdraWIN-3D">{{source}}</a>
+      <a href="{{otherUrl}}" hreflang="{{other}}" lang="{{other}}">{{otherName}}</a>
+    </footer>
+    <script type="module" src="/src/landing/landing.ts"></script>
+  </body>
+</html>

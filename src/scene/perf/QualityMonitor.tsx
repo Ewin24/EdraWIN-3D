@@ -8,8 +8,9 @@ const WINDOW_S = 1; // one fps sample per second
 /** Samples fps once per second and lets nextQuality decide. UI-only state, never the scene. */
 export function QualityMonitor() {
   const acc = useRef({ t: 0, frames: 0, samples: [] as number[] });
-  useFrame((_, dt) => {
+  useFrame(({ frameloop }, dt) => {
     const a = acc.current;
+    if (frameloop !== 'always') return; // drawn on demand: the pauses say nothing about the device
     a.t += dt;
     a.frames++;
     if (a.t < WINDOW_S) return;

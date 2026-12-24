@@ -17,7 +17,7 @@ async function stableShot(page: Page): Promise<Buffer> {
 
 test('the same URL renders the same scene pixel for pixel', async ({ page, browser }) => {
   test.slow(); // three full page loads with software WebGL
-  await page.goto('/');
+  await page.goto('/app/');
   await expect(page.locator('canvas').first()).toBeVisible();
   await page.getByRole('button', { name: 'Explore on my own' }).click();
   const seed = page.locator('#seed');

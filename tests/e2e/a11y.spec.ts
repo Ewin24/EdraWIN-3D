@@ -8,7 +8,7 @@ const audit = async (page: Page) => {
 
 test('start screen, panel and guide pass the automatic WCAG 2.1 AA audit', async ({ page }) => {
   test.slow(); // four audits
-  await page.goto('/');
+  await page.goto('/app/');
   await expect(page.getByRole('dialog')).toBeVisible();
   expect.soft(await audit(page), 'start screen').toEqual([]);
 
