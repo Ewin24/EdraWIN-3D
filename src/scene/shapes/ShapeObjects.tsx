@@ -13,7 +13,7 @@ const useDispose = (g: THREE.BufferGeometry) => useEffect(() => () => g.dispose(
 export function OrganicObject({ o }: { o: SceneObject }) {
   const g = useMemo(() => buildOrganicGeometry(Number(o.params.seed ?? 1), o.params as unknown as OrganicParams), [o.params]);
   useDispose(g);
-  return <Placed o={o} geometry={g} />;
+  return <Placed o={o} geometry={g} tinted />;
 }
 
 export function LatheObject({ o }: { o: SceneObject }) {

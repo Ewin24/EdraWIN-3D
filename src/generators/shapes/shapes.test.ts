@@ -1,6 +1,9 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import type { SceneObject } from '../../state/scene';
+import { buildPrimitiveGeometry } from '../primitives';
 import { buildOrganicGeometry, type OrganicParams } from './organic';
-import { buildLatheGeometry, randomVaseProfile } from './lathe';
+import { buildLatheGeometry, parseProfile, randomVaseProfile } from './lathe';
 import { PRESETS } from './presets';
 
 const base: OrganicParams = { preset: 'pear', intensity: 0.5, detail: 3, scale: 1 };
@@ -19,6 +22,71 @@ describe('organic', () => {
   it('intensity changes positions; seed changes positions', () => {
     expect(pos(buildOrganicGeometry(7, { ...base, intensity: 0 }))).not.toEqual(pos(buildOrganicGeometry(7, { ...base, intensity: 1 })));
     expect(pos(buildOrganicGeometry(7, base))).not.toEqual(pos(buildOrganicGeometry(8, base)));
+  });
+});
+
+describe('fruit', () => {
+  it('is finite, grounded and smooth enough at every detail, with a stalk on apple and pear only', () => {
+    for (const preset of ['drop', 'apple', 'pear', 'lemon'] as const)
+      for (const detail of [1, 3, 6])
+        for (const intensity of [0, 1]) {
+          const g = buildOrganicGeometry(3, { preset, intensity, detail, scale: 0.5 });
+          g.computeBoundingBox();
+          expect(g.boundingBox!.min.y).toBeCloseTo(0, 5);
+          expect(pos(g).every(Number.isFinite)).toBe(true);
+          expect(Array.from(g.getAttribute('normal').array).every(Number.isFinite)).toBe(true);
+          expect(g.getAttribute('position').count).toBeGreaterThan(300);
+          const darkened = Array.from(g.getAttribute('color').array).some((c) => c < 1);
+          expect(darkened).toBe(preset === 'apple' || preset === 'pear');
+        }
+  });
+});
+
+/** World-space vertices of a still life object, as the scene places it. */
+function world({ generator, params, transform }: SceneObject) {
+  const g =
+    generator === 'organic' ? buildOrganicGeometry(Number(params.seed), params as unknown as OrganicParams)
+    : generator === 'lathe' ? buildLatheGeometry({ profile: parseProfile(params.profile), height: Number(params.height), segments: Number(params.segments) })
+    : buildPrimitiveGeometry(params);
+  const m = new THREE.Matrix4().compose(new THREE.Vector3(...transform.position), new THREE.Quaternion().setFromEuler(new THREE.Euler(...transform.rotation)), new THREE.Vector3(...transform.scale));
+  g.applyMatrix4(m).computeBoundingBox();
+  const box = g.boundingBox!;
+  const centre = box.getCenter(new THREE.Vector3());
+  const p = g.getAttribute('position');
+  let r = 0;
+  for (let i = 0; i < p.count; i++) r = Math.max(r, Math.hypot(p.getX(i) - centre.x, p.getZ(i) - centre.z));
+  return { box, x: centre.x, z: centre.z, r, verts: p };
+}
+
+describe('still life', () => {
+  it('objects stand on the table and do not intersect, over 50 seeds', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const [table, ...things] = PRESETS.stillLife(seed);
+      expect(table.name).toBe('table');
+      expect(things.length).toBeGreaterThanOrEqual(5);
+      const turn = table.transform.rotation[1];
+      const w = things.map((o) => ({ o, ...world(o) }));
+      const holder = w.find((a) => a.o.name === 'bowl' || a.o.name === 'plate')!;
+      const held = (a: (typeof w)[number]) => a.o.generator === 'organic' && Math.hypot(a.x - holder.x, a.z - holder.z) < holder.r;
+      for (const a of w) {
+        // resting on the top (0.2), or on the floor of the bowl or plate
+        expect(a.box.min.y).toBeGreaterThan(0.199);
+        expect(a.box.min.y).toBeLessThan(held(a) ? 0.25 : 0.201);
+        let outX = 0, outZ = 0; // furthest reach in the table's own axes
+        for (let i = 0; i < a.verts.count; i++) {
+          const x = a.verts.getX(i), z = a.verts.getZ(i);
+          outX = Math.max(outX, Math.abs(x * Math.cos(turn) - z * Math.sin(turn)));
+          outZ = Math.max(outZ, Math.abs(z * Math.cos(turn) + x * Math.sin(turn)));
+        }
+        expect(outX).toBeLessThan(Number(table.params.width) / 2);
+        expect(outZ).toBeLessThan(Number(table.params.depth) / 2);
+      }
+      for (const [i, a] of w.entries())
+        for (const b of w.slice(i + 1)) {
+          if ((a === holder && held(b)) || (b === holder && held(a))) continue;
+          expect(Math.hypot(a.x - b.x, a.z - b.z), `seed ${seed}: ${a.o.id} / ${b.o.id}`).toBeGreaterThan(a.r + b.r - 0.02);
+        }
+    }
   });
 });
 
