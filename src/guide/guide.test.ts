@@ -78,6 +78,13 @@ describe('withStep', () => {
       for (const step of stepsFor(family)) for (const l of [es, en]) checkStep(l.guide.step[step], family);
     }
   });
+  it('keeps the contour in the tonal steps of a model, not in a landscape', async () => {
+    for (const [kind, on] of [['vase', true], ['landscape', false]] as const) {
+      const base = await buildSubject({ kind, seed: 7 });
+      for (const step of ['shadow', 'values'] as const) expect(withStep(base, base, step).render.outlines).toBe(on);
+      expect(withStep(base, base, 'finish').render.outlines).toBe(base.render.outlines);
+    }
+  });
   it('keeps what the user moved: camera, light direction and transforms', () => {
     const base = defaultScene();
     const moved = structuredClone(base);

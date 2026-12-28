@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGuideStore } from './guideStore';
 import { COVER, GALLERY, KIND_LEVEL, type Level } from './gallery';
-import { SUBJECT_KINDS, randomSeed } from './subjects';
+import { randomSeed } from '../generators/core/prng';
+import { SUBJECT_KINDS } from './subjects';
 import { usePhotoStore } from '../photo/photoStore';
 
 function Card({ image, label, level, done, onClick, disabled }: { image: string; label: string; level: Level; done: boolean; onClick: () => void; disabled: boolean }) {

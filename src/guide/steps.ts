@@ -44,6 +44,9 @@ const LOOKS: Record<StepId, { render?: Partial<RenderState>; light?: [ambient: n
   finish: {},
 };
 
+/** Steps that keep the contour: without it the lit side of the model, or one volume over another, vanishes on the paper. */
+const OUTLINED: readonly (StepId | null)[] = ['build', 'volumes', 'shadow', 'values'];
+
 /** Construction aids of each generator and the steps that switch them on. */
 const AIDS_IN: Partial<Record<SceneObject['generator'], Record<string, StepId[]>>> = {
   head: { volumes: ['volumes'], guides: ['axes'], faceted: ['planes'] },
@@ -57,7 +60,7 @@ const AIDS_IN: Partial<Record<SceneObject['generator'], Record<string, StepId[]>
 export function withStep(scene: Scene, base: Scene, step: StepId | null): Scene {
   const look = step ? LOOKS[step] : {};
   const landscape = familyOf(base) === 'landscape';
-  const render: RenderState = { ...base.render, ...look.render };
+  const render: RenderState = { ...base.render, ...look.render, ...(!landscape && OUTLINED.includes(step) && { outlines: true }) };
   const aids: Aids = {
     ...scene.aids,
     grid: step ? 'none' : base.aids.grid, // the guide draws its own, with the proportions of the paper

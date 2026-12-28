@@ -17,3 +17,6 @@ export const int = (rng: () => number, min: number, maxInclusive: number): numbe
   Math.floor(range(rng, min, maxInclusive + 1));
 
 export const pick = <T>(rng: () => number, arr: readonly T[]): T => arr[int(rng, 0, arr.length - 1)];
+
+/** A new seed for "another one": the only place where chance is not repeatable. */
+export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000_000;

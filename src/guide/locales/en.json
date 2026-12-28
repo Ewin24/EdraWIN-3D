@@ -61,6 +61,9 @@
     "exit": "Exit guide",
     "another": "Another model",
     "paper": "Lightly draw a {{w}} × {{h}} cm frame on your paper and divide it into 3 columns and 3 rows.",
+    "taller": "Measure it with your pencil: it is {{n}} times as tall as it is wide.",
+    "wider": "Measure it with your pencil: it is {{n}} times as wide as it is tall.",
+    "square": "Measure it with your pencil: height and width are almost equal.",
     "minutes": "About {{n}} min.",
     "progress": "Steps",
     "check": "Check",
@@ -73,7 +76,7 @@
     "cells": "Grid squares",
     "zoomIn": "Enlarge square {{cell}}",
     "zoomOut": "Leave square {{cell}}",
-    "zoomBack": "back",
+    "zoomBack": "see it all",
     "compare": {
       "open": "Compare with my drawing",
       "title": "Your drawing on top",
@@ -89,8 +92,8 @@
         "title": "Place it",
         "why": "First decide how much of the paper the model takes up.",
         "do": [
-          "Find the squares the model touches and mark its four limits: top, bottom, left and right.",
-          "Join the marks with a few straight lines, like a box around it."
+          "Mark the four limits of the model (dashed line on the screen) in the same squares: top, bottom, left and right.",
+          "Wrap it in a few straight lines (solid blue line), as if you cut it out with scissors."
         ],
         "check": "The height and width of your box cover the same squares as on the screen.",
         "avoid": "Starting with a detail, such as an eye or a hand, and running out of paper.",
@@ -106,7 +109,7 @@
         "why": "Simple forms give you volume before detail.",
         "do": [
           "Draw each volume whole, including the part you cannot see, as if it were glass.",
-          "Draw the axis of each form and its top and bottom ellipses.",
+          "Draw the axis of each form (red on the screen) and its ellipses (blue), at the ends and where it widens or narrows.",
           "Check which form covers which and erase what lies behind."
         ],
         "check": "The ellipses have rounded ends, and the bottom one looks slightly more open than the top one.",
