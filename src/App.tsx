@@ -8,12 +8,12 @@ import { GridOverlay } from './drawing-aids/GridOverlay';
 import { Panel } from './ui/Panel';
 import { AidsOverlay } from './drawing-aids/AidsOverlay';
 import { PracticeOverlay } from './practice/PracticeOverlay';
+import { GuideOverlay } from './guide/GuideOverlay';
 import { Stage } from './guide/Stage';
 import { useGuideStore } from './guide/guideStore';
 import { usePhotoStore } from './photo/photoStore';
 
 const StartDialog = lazy(() => import('./guide/StartDialog').then((m) => ({ default: m.StartDialog })));
-const GuideOverlay = lazy(() => import('./guide/GuideOverlay').then((m) => ({ default: m.GuideOverlay })));
 
 const PhotoGuide = lazy(() => import('./photo/PhotoGuide').then((m) => ({ default: m.PhotoGuide })));
 

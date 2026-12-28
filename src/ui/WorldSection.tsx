@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useSceneStore } from '../state/store';
 import type { SceneObject } from '../state/scene';
 import { suggestComposition, toWorldParams, type WorldParams } from '../generators/world/world';
+import { randomSeed } from '../generators/core/prng';
 import { generateWorldAsync } from '../workers/world';
 import { useUiStore } from './uiStore';
 import { Check, Select, Slider } from './controls';
-
-const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000_000;
 
 async function applyComposition(seed: number, p: WorldParams) {
   useUiStore.getState().addBusy(1);

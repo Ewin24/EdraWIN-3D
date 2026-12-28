@@ -33,8 +33,17 @@ test('two clicks from opening the app to the second drawing step', async ({ page
 
 test('a gallery scene opens with its guide', async ({ page }) => {
   await page.goto('/app/');
+  // The instructions come with the grid, not later: preparing the model can hold a slow computer for a while.
+  const together = page.evaluate(() => new Promise<boolean>((done) => {
+    new MutationObserver((_, o) => {
+      if (!document.querySelector('.stage')) return;
+      o.disconnect();
+      done(document.querySelector('.guide') !== null);
+    }).observe(document.body, { childList: true, subtree: true });
+  }));
   await page.getByRole('button', { name: /^Vase / }).click();
   await expect(page.getByRole('region', { name: 'Drawing guide' })).toBeVisible();
+  expect(await together).toBe(true);
 });
 
 test('any image becomes a step-by-step guide, and a file that is not an image is refused', async ({ page }) => {

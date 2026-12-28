@@ -14,8 +14,6 @@ import { viewPosition, type QuickView } from '../scene/camera/math';
 export const SUBJECT_KINDS = ['shapes', 'stillLife', 'head', 'figure', 'hand', 'creature', 'landscape'] as const;
 export type SubjectKind = (typeof SUBJECT_KINDS)[number] | 'vase' | 'fruit';
 
-export const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000_000;
-
 /** Everything needed to rebuild a ready-to-draw scene. Same spec, same scene. */
 export type SubjectSpec = {
   kind: SubjectKind;

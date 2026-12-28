@@ -4,7 +4,7 @@ import { useGuideStore } from './guideStore';
 import { MINUTES, familyOf } from './steps';
 import { StepCard } from './StepCard';
 import { paperSize, sizeOf, useStage } from './stageStore';
-import { randomSeed } from './subjects';
+import { randomSeed } from '../generators/core/prng';
 import { useStepText } from './useStepText';
 
 /** Card with the current drawing step. The viewport shows only what that step asks to draw. */
