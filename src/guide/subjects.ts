@@ -76,20 +76,20 @@ export function frameOf(kind: SubjectKind, objects: SceneObject[]): { target: Ve
   };
 }
 const SIZE: Partial<Record<SubjectKind, [y: number, radius: number]>> = {
-  stillLife: [0.4, 3],
+  stillLife: [0.7, 1.9],
   figure: [1.32, 1.4],
   hand: [1.15, 1.25],
   head: [1.4, 1.35],
   creature: [0.7, 1.3],
   vase: [1, 1.2],
-  fruit: [1, 1.5],
+  fruit: [1.4, 1.75],
 };
 
-const BUST: [y: number, radius: number] = [1.65, 1.75];
+const BUST: [y: number, radius: number] = [1.75, 1.95];
 const ANIMAL_SIZE: Record<Animal, [y: number, radius: number]> = {
-  dog: [0.72, 1.05],
-  cat: [0.75, 1.1],
-  horse: [0.85, 1.15],
+  dog: [0.68, 0.92],
+  cat: [0.62, 0.95],
+  horse: [0.78, 1],
   bird: [0.6, 0.78],
   fish: [0.45, 0.8],
 };
