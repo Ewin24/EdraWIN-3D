@@ -16,6 +16,8 @@ export type Prim = {
   /** Small features, left out of the simplified versions. */
   detail: boolean;
   tint?: Vec3;
+  /** The same volume with only the pieces closer than `reach` to a point. */
+  near?: (at: Vec3, reach: number) => Prim;
 };
 type Opts = Partial<Pick<Prim, 'op' | 'k' | 'detail' | 'tint'>> & {
   /** Keeps only the half space dot(p, n) < o. */
@@ -23,6 +25,9 @@ type Opts = Partial<Pick<Prim, 'op' | 'k' | 'detail' | 'tint'>> & {
 };
 export type Bone = [Vec3, Vec3];
 export type Sculpture = { prims: Prim[]; bones: Bone[] };
+
+/** Same as Math.hypot, which is many times slower and runs here millions of times. */
+const len = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z);
 
 const finish = (dist: Prim['dist'], center: Vec3, radius: number, { clip, ...o }: Opts): Prim => ({
   op: 'add',
@@ -45,7 +50,7 @@ export function limb(a: Vec3, b: Vec3, ra: number, rb: number, o: Opts = {}): Pr
   const radius = Math.sqrt(l2) / 2 + Math.max(ra, rb);
   if (a2 <= 1e-9) {
     const [c, r] = ra > rb ? [a, ra] : [b, rb];
-    return finish((x, y, z) => Math.hypot(x - c[0], y - c[1], z - c[2]) - r, center, radius, o);
+    return finish((x, y, z) => len(x - c[0], y - c[1], z - c[2]) - r, center, radius, o);
   }
   const il2 = 1 / l2, s = Math.sign(rr) * rr * rr;
   return finish((x, y, z) => {
@@ -68,33 +73,36 @@ export function blob(c: Vec3, r: Vec3, o: Opts & { rot?: Vec3 } = {}): Prim {
     const px = x - c[0], py = y - c[1], pz = z - c[2];
     // Transposed rotation = inverse.
     const u = px * m[0] + py * m[1] + pz * m[2], v = px * m[4] + py * m[5] + pz * m[6], w = px * m[8] + py * m[9] + pz * m[10];
-    const k1 = Math.hypot(u * j[0], v * j[1], w * j[2]);
+    const k1 = len(u * j[0], v * j[1], w * j[2]);
     if (k1 < 1e-9) return -least;
-    const k0 = Math.hypot(u * i[0], v * i[1], w * i[2]);
+    const k0 = len(u * i[0], v * i[1], w * i[2]);
     return (k0 * (k0 - 1)) / k1;
   }, c, Math.max(...r), rest);
 }
 
-/** Flat cut: removes everything below y = 0. Add it last. */
-export const FLOOR_CUT: Prim = { dist: (_x, y) => y, center: [0, 0, 0], radius: 1e3, op: 'carve', k: 0, detail: false };
+/** Flat cut with a soft edge: removes everything below y = 0. Add it last. */
+export const FLOOR_CUT: Prim = { dist: (_x, y) => y, center: [0, 0, 0], radius: 1e3, op: 'carve', k: 0.03, detail: false };
 
 /** One continuous curved tube through points with their radii. */
-export function chain(through: Vec3[], widths: number[], o: Opts = {}): Prim {
+export function chain(through: Vec3[], widths: number[], { fine = 3, ...o }: Opts & { /** Straight pieces between two points. */ fine?: number } = {}): Prim {
   const curve = new THREE.CatmullRomCurve3(through.map((p) => new THREE.Vector3(...p)));
-  const n = (through.length - 1) * 3, pts: Vec3[] = [], radii: number[] = [];
+  const n = (through.length - 1) * fine, pts: Vec3[] = [], radii: number[] = [];
   for (let i = 0; i <= n; i++) {
-    const j = Math.min(Math.floor(i / 3), widths.length - 2);
+    const j = Math.min(Math.floor(i / fine), widths.length - 2);
     pts.push(curve.getPoint(i / n).toArray());
-    radii.push(widths[j] + (widths[j + 1] - widths[j]) * (i / 3 - j));
+    radii.push(widths[j] + (widths[j + 1] - widths[j]) * (i / fine - j));
   }
-  const parts = pts.slice(1).map((p, i) => limb(pts[i], p, radii[i], radii[i + 1]).dist);
+  const parts = pts.slice(1).map((p, i) => limb(pts[i], p, radii[i], radii[i + 1]));
   const box = new THREE.Box3().setFromPoints(pts.map((p) => new THREE.Vector3(...p)));
   const c = box.getCenter(new THREE.Vector3());
-  return finish((x, y, z) => {
+  const radius = box.getSize(new THREE.Vector3()).length() / 2 + Math.max(...radii);
+  const tube = (parts: Prim[]) => finish((x, y, z) => {
     let d = Infinity;
-    for (const f of parts) d = Math.min(d, f(x, y, z));
+    // A piece whose bounding sphere is farther than the best so far cannot win.
+    for (const { center: c, radius, dist } of parts) if (len(x - c[0], y - c[1], z - c[2]) - radius < d) d = Math.min(d, dist(x, y, z));
     return d;
-  }, [c.x, c.y, c.z], box.getSize(new THREE.Vector3()).length() / 2 + Math.max(...radii), o);
+  }, [c.x, c.y, c.z], radius, o);
+  return { ...tube(parts), near: (at, reach) => tube(parts.filter((p) => p.dist(...at) < reach)) };
 }
 
 /** Both sides of a symmetric form: `f` receives +1 and -1 to multiply x with. */
@@ -154,7 +162,10 @@ export function sculptGeometry(prims: Prim[], cell: number, faceted = false): TH
     for (let j = 0; j < by; j++)
       for (let i = 0; i < bx; i++) {
         const c = [i, j, k].map((v, a) => lo[a] + (v + 0.5) * BLOCK * cell);
-        const near = prims.filter((p) => Math.hypot(p.center[0] - c[0], p.center[1] - c[1], p.center[2] - c[2]) < p.radius + p.k + half + 2 * cell && p.dist(c[0], c[1], c[2]) < p.k + half * 1.5 + 2 * cell);
+        const reach = (p: Prim) => p.k + half * 1.5 + 2 * cell;
+        const near = prims
+          .filter((p) => len(p.center[0] - c[0], p.center[1] - c[1], p.center[2] - c[2]) < p.radius + p.k + half + 2 * cell && p.dist(c[0], c[1], c[2]) < reach(p))
+          .map((p) => p.near?.(c as Vec3, reach(p)) ?? p);
         // Fully inside or outside: no surface here. 1.5 covers the inexact ellipsoid distance.
         const d = near.some((p) => p.op === 'add') ? evaluate(near, c[0], c[1], c[2]) : 1;
         const skip = !near.some((p) => p.op === 'add') || Math.abs(d) > half * 1.5 + 2 * cell;
