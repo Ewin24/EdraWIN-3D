@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { MeshStandardMaterial, Uniform, type Plane } from 'three';
+import { MeshStandardMaterial, Uniform, type Material, type Plane } from 'three';
 import { useSceneStore } from '../state/store';
 import { effectiveSteps, materialKind } from './modes';
 import { HatchingMaterial } from './hatching';
@@ -80,6 +80,17 @@ function FalseColorMaterialNode({ roughness, wireframe, clippingPlanes }: Pick<M
   return <primitive object={material} attach="material" roughness={roughness} wireframe={wireframe} clippingPlanes={clippingPlanes ?? null} />;
 }
 
+/** White paper with a line where the painted tint changes: irises, brows, lips or a mane have no relief for the edge effect to find. */
+const tintLines: Material['onBeforeCompile'] = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <color_fragment>',
+    /* glsl */ `
+    // Green tells every tint apart. Levels: skin to anything painted, iris to pupil.
+    vec2 off = abs(vColor.g - vec2(0.85, 0.1)) / max(fwidth(vColor.g), 1e-5);
+    diffuseColor.rgb = vec3(smoothstep(0.5, 1.2, min(off.x, off.y)));`,
+  );
+};
+
 type MaterialProps = {
   color: string;
   roughness: number;
@@ -118,6 +129,7 @@ export function SceneMaterial({ color, roughness, vertexColors = false, tinted =
     return (
       <HatchMaterial charcoal={kind === 'charcoal'} density={render.hatchDensity ?? 4} width={render.hatchWidth ?? 0.4} wireframe={wf} roughness={roughness} clippingPlanes={clippingPlanes} />
     );
+  if (kind === 'basic' && tinted) return <meshBasicMaterial key="tint-lines" vertexColors onBeforeCompile={tintLines} wireframe={wf} clippingPlanes={clip} />;
   if (kind === 'basic') return <meshBasicMaterial color="#ffffff" wireframe={wf} clippingPlanes={clip} />;
   // Distinct keys: reusing one material across modes would keep a shader compiled without vertex colors.
   if (kind === 'flat') return <meshStandardMaterial key="flat" color={FLAT_GREY} wireframe={wf} roughness={roughness} clippingPlanes={clip} />;

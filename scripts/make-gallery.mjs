@@ -19,10 +19,12 @@ async function worker() {
     const page = await newPage();
     await page.goto(url);
     await page.locator(`.card:has(img[src="/gallery/${id}.jpg"])`).last().click();
+    await page.waitForTimeout(700); // the worker has been asked by now
+    await page.locator('.stage-busy').waitFor({ state: 'detached', timeout: 30_000 });
     await page.getByRole('button', { name: 'Exit guide' }).click();
     await page.getByRole('button', { name: 'Explore on my own' }).click();
     await page.addStyleTag({ content: '.panel, .panel-toggle, .guide-open { display: none !important; }' });
-    await page.waitForTimeout(3000); // workers and shadows settle
+    await page.waitForTimeout(5000); // the scene is built again, then shadows settle
     await page.screenshot({ path: `public/gallery/${id}.jpg`, type: 'jpeg', quality: 80 });
     await page.close();
   }

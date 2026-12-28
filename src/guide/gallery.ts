@@ -9,7 +9,7 @@ export type Level = 1 | 2 | 3;
 export const GALLERY: { id: string; level: Level; spec: SubjectSpec }[] = [
   { id: 'firstSolids', level: 1, spec: { kind: 'shapes', seed: 11 } },
   { id: 'tower', level: 1, spec: { kind: 'shapes', seed: 7 } },
-  { id: 'vase', level: 1, spec: { kind: 'vase', seed: 5 } },
+  { id: 'vase', level: 1, spec: { kind: 'vase', seed: 7 } },
   { id: 'fruit', level: 1, spec: { kind: 'fruit', seed: 8, params: { preset: 'pear' } } },
   { id: 'table', level: 2, spec: { kind: 'stillLife', seed: 17 } },
   { id: 'eveningTable', level: 2, spec: { kind: 'stillLife', seed: 14, light: 'sunset' } },
