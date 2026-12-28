@@ -6,6 +6,9 @@
 .stage-drawing { object-fit: contain; transform-origin: center; mix-blend-mode: multiply; cursor: move; touch-action: none; }
 .stage-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .stage-grid path { fill: none; stroke: rgba(210, 0, 0, 0.75); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.stage-envelope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.stage-envelope > * { fill: none; stroke: var(--lead); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.stage-envelope rect { stroke-width: 1.5; stroke-dasharray: 6 5; }
 .stage-cells { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
 .stage-cells.one { grid-template: 1fr / 1fr; }
 .stage-cells button { display: flex; min-width: 0; padding: 4px; border: 0; background: none; cursor: zoom-in; align-items: flex-start; }
@@ -34,6 +37,7 @@
 .guide-tasks label { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #ddd; font-size: 15px; line-height: 1.4; cursor: pointer; }
 .guide-tasks input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; }
 .guide-tasks input:checked + span { color: #666; text-decoration: line-through; }
+.guide-measure { padding: 8px 0 0; border-top: 1px solid #ddd; }
 .guide-notes { margin: 0 0 12px; padding: 10px 12px; border-radius: 3px; background: #dff1fa; font-size: 14px; line-height: 1.4; }
 .guide-notes dd, .guide-why span { font-family: 'Shantell Sans Variable', cursive; }
 .guide-notes dt { font-weight: 600; }

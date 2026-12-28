@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUiStore } from '../ui/uiStore';
-import { cellView, useStage } from './stageStore';
+import { useGuideStore } from './guideStore';
+import { cellView, sizeOf, useStage } from './stageStore';
 import './guide.css';
 
 const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
@@ -21,7 +22,9 @@ const Lens = ({ out = false }) => (
  */
 export function Stage({ aspect, children }: { aspect: number; children?: ReactNode }) {
   const { t } = useTranslation();
-  const { grid, cell, moving, drawing, set, compare, adjust } = useStage();
+  const { grid, cell, moving, drawing, envelope, set, compare, adjust } = useStage();
+  const first = useGuideStore((s) => s.active?.steps[s.active.step] === 'frame');
+  const box = first && envelope && !children && cell === null ? sizeOf(envelope) : null;
   const busy = useUiStore((s) => s.busy > 0) && !children;
   const drag = useRef<[number, number] | null>(null);
   // Same view as the camera's, for the flat layers. A 1x1 canvas of the frame's own proportion.
@@ -59,6 +62,12 @@ export function Stage({ aspect, children }: { aspect: number; children?: ReactNo
         {grid && cell === null && (
           <svg className="stage-grid" viewBox="0 0 3 3" preserveAspectRatio="none" aria-hidden="true">
             <path d="M1 0V3M2 0V3M0 1H3M0 2H3" />
+          </svg>
+        )}
+        {box && (
+          <svg className="stage-envelope" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+            <rect x={box.x} y={box.y} width={box.w} height={box.h} />
+            <polygon points={envelope!.join(' ')} />
           </svg>
         )}
         {busy && <p className="stage-busy" role="status">{t('guide.preparing')}</p>}

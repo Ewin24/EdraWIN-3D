@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STEP_IDS } from '../photo/analyze';
 import es from '../photo/locales/es.json';
 import en from '../photo/locales/en.json';
-import { cellView, frameBox, paperSize } from './stageStore';
+import { cellView, envelopeOf, frameBox, paperSize, sizeOf } from './stageStore';
 
 describe('paper frame', () => {
   it('fits the viewport in both directions', () => {
@@ -19,6 +19,17 @@ describe('paper frame', () => {
       expect(y).toBeCloseTo(f.y);
       expect((f.w / 3) * (1000 / v.w)).toBeCloseTo(f.w);
     }
+  });
+  it('wraps a shape in straight lines that touch its limits and leave nothing outside', () => {
+    const shape: [number, number][] = [[0.2, 0.5], [0.4, 0.1], [0.5, 0.45], [0.7, 0.6], [0.45, 0.9]];
+    const e = envelopeOf(shape);
+    const { x, y, w, h } = sizeOf(e);
+    [[x, 0.2], [y, 0.1], [w, 0.5], [h, 0.8]].forEach(([a, b]) => expect(a).toBeCloseTo(b));
+    for (const [px, py] of shape)
+      e.forEach(([ax, ay], i) => {
+        const [bx, by] = e[(i + 1) % 8];
+        expect((bx - ax) * (py - ay) - (by - ay) * (px - ax)).toBeGreaterThan(-1e-9);
+      });
   });
   it('gives a size to draw on paper', () => {
     expect(paperSize(3 / 4)).toEqual([15, 20]);

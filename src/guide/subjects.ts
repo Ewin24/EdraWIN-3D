@@ -59,8 +59,8 @@ function objectsFor({ kind, seed, params }: SubjectSpec): SceneObject[] {
 /** Centre and radius to frame. Primitives are measured; the rest have a known size. */
 export function frameOf(kind: SubjectKind, objects: SceneObject[]): { target: Vec3; radius: number } {
   if (kind !== 'shapes') {
-    const [y, radius] = (kind === 'creature' && ANIMAL_SIZE[objects[0].params.archetype as Animal]) || (objects[0].params.torso && BUST) || SIZE[kind] || [1, 1.5];
-    return { target: [0, y, 0], radius };
+    const [y, radius, z = 0] = (kind === 'creature' && ANIMAL_SIZE[objects[0].params.archetype as Animal]) || (objects[0].params.torso && BUST) || SIZE[kind] || ([1, 1.5] as [number, number, number?]);
+    return { target: [0, y, z], radius };
   }
   let top = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const o of objects) {
@@ -86,12 +86,12 @@ const SIZE: Partial<Record<SubjectKind, [y: number, radius: number]>> = {
 };
 
 const BUST: [y: number, radius: number] = [1.75, 1.95];
-const ANIMAL_SIZE: Record<Animal, [y: number, radius: number]> = {
-  dog: [0.68, 0.92],
-  cat: [0.62, 0.95],
-  horse: [0.78, 1],
-  bird: [0.6, 0.78],
-  fish: [0.45, 0.8],
+const ANIMAL_SIZE: Record<Animal, [y: number, radius: number, z?: number]> = {
+  dog: [0.66, 0.84],
+  cat: [0.6, 0.82],
+  horse: [0.63, 0.8],
+  bird: [0.6, 0.68],
+  fish: [0.5, 0.72, -0.2],
 };
 
 const VIEW: Partial<Record<SubjectKind, QuickView>> = { figure: 'front', hand: 'front', head: 'front' };

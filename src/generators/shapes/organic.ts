@@ -23,6 +23,10 @@ const PROFILES: Record<Fruit, [number, number][]> = {
   pear: [[0, 0.1], [0.22, 0.05], [0.6, 0.05], [0.92, 0.32], [1.02, 0.72], [0.92, 1.15], [0.69, 1.52], [0.53, 1.84], [0.46, 2.13], [0.35, 2.38], [0.18, 2.51], [0, 2.54]],
   lemon: [[0, 0], [0.13, 0.03], [0.36, 0.1], [0.72, 0.4], [0.92, 0.9], [0.93, 1.3], [0.82, 1.75], [0.55, 2.17], [0.27, 2.4], [0.14, 2.47], [0.11, 2.6], [0, 2.65]],
 };
+/** Section of a fruit, bottom to top, for construction lines. Rocks have none. */
+export const organicSection = ({ preset, scale }: Pick<OrganicParams, 'preset' | 'scale'>): [r: number, y: number][] =>
+  (preset === 'rock' ? [] : PROFILES[preset]).map(([r, y]) => [r * scale, y * scale]);
+
 /** Stalk length and thickness, for the fruit that keep one. */
 const STEMS: Partial<Record<Fruit, [number, number]>> = { apple: [0.6, 0.055], pear: [0.5, 0.065] };
 

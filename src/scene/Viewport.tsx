@@ -12,6 +12,7 @@ import { CameraRig } from './camera/CameraRig';
 import { Objects } from './Objects';
 import { capture } from './capture';
 import { GuideCamera } from '../guide/GuideCamera';
+import { GuideEnvelope } from '../guide/GuideEnvelope';
 import { useGuideStore } from '../guide/guideStore';
 import { usePhotoStore } from '../photo/photoStore';
 import { EnvironmentLayer } from '../environment/EnvironmentLayer';
@@ -71,6 +72,7 @@ export function Viewport() {
       <CaptureRef />
       <CameraRig />
       <GuideCamera />
+      <GuideEnvelope />
       <Lights />
       <EnvironmentLayer />
       <Ground />

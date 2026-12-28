@@ -61,6 +61,9 @@
     "exit": "Salir de la guía",
     "another": "Otro modelo",
     "paper": "Dibuja en tu papel un marco de {{w}} × {{h}} cm, a lápiz muy suave, y divídelo en 3 columnas y 3 filas.",
+    "taller": "Mídelo con el lápiz: el alto es {{n}} veces el ancho.",
+    "wider": "Mídelo con el lápiz: el ancho es {{n}} veces el alto.",
+    "square": "Mídelo con el lápiz: el alto y el ancho son casi iguales.",
     "minutes": "Unos {{n}} min.",
     "progress": "Pasos",
     "check": "Comprueba",
@@ -89,8 +92,8 @@
         "title": "Encaja",
         "why": "Primero decides cuánto espacio ocupa el modelo en el papel.",
         "do": [
-          "Busca los cuadros que toca el modelo y marca sus cuatro límites: arriba, abajo, izquierda y derecha.",
-          "Une las marcas con unas pocas líneas rectas, como una caja que lo envuelve."
+          "Marca los cuatro límites del modelo (línea discontinua en la pantalla) en los mismos cuadros: arriba, abajo, izquierda y derecha.",
+          "Envuélvelo con unas pocas líneas rectas (línea azul continua), como si lo recortaras con tijeras."
         ],
         "check": "El alto y el ancho de tu caja ocupan los mismos cuadros que en la pantalla.",
         "avoid": "Empezar por un detalle, como un ojo o una mano, y quedarse sin papel.",
@@ -106,7 +109,7 @@
         "why": "Las formas simples te dan el volumen antes que el detalle.",
         "do": [
           "Dibuja cada volumen completo, también la parte que no se ve, como si fuera de vidrio.",
-          "Traza el eje de cada forma y las elipses de arriba y de abajo.",
+          "Traza el eje de cada forma (rojo en la pantalla) y sus elipses (azul), en los extremos y donde se ensancha o se estrecha.",
           "Comprueba qué forma tapa a cuál y borra lo que queda detrás."
         ],
         "check": "Las elipses son redondeadas en los extremos y la de abajo se ve un poco más abierta que la de arriba.",

@@ -13,7 +13,7 @@ export const GALLERY: { id: string; level: Level; spec: SubjectSpec }[] = [
   { id: 'fruit', level: 1, spec: { kind: 'fruit', seed: 8, params: { preset: 'pear' } } },
   { id: 'table', level: 2, spec: { kind: 'stillLife', seed: 17 } },
   { id: 'eveningTable', level: 2, spec: { kind: 'stillLife', seed: 14, light: 'sunset' } },
-  { id: 'fish', level: 2, spec: { kind: 'creature', seed: 21, params: { archetype: 'fish', neck: 1, tail: 1, bulk: 1 } } },
+  { id: 'fish', level: 2, spec: { kind: 'creature', seed: 21, view: 'side', params: { archetype: 'fish', neck: 1, tail: 1, bulk: 1 } } },
   { id: 'bird', level: 2, spec: { kind: 'creature', seed: 32, params: { archetype: 'bird', neck: 1, tail: 1, bulk: 1 } } },
   { id: 'valley', level: 2, spec: { kind: 'landscape', seed: 42 } },
   { id: 'blocks', level: 2, spec: { kind: 'landscape', seed: 77, params: { blocky: true } } },

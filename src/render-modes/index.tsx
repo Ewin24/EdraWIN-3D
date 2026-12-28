@@ -1,11 +1,12 @@
 import { useEffect, useMemo } from 'react';
-import { MeshStandardMaterial, Uniform, type Material, type Plane } from 'three';
+import { MeshStandardMaterial, ShaderChunk, Uniform, type Material, type Plane } from 'three';
 import { useSceneStore } from '../state/store';
 import { effectiveSteps, materialKind } from './modes';
 import { HatchingMaterial } from './hatching';
 
 const FLAT_GREY = '#bdbdbd';
 
+/** Tones are told apart as the eye sees them, also when post effects ask for the picture in linear light and without tone mapping. */
 class PosterizedStandardMaterial extends MeshStandardMaterial {
   private uSteps = new Uniform(4);
   constructor() {
@@ -13,12 +14,18 @@ class PosterizedStandardMaterial extends MeshStandardMaterial {
     this.onBeforeCompile = (shader) => {
       shader.uniforms.uSteps = this.uSteps;
       shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', 'uniform float uSteps;\nvoid main() {')
+        .replace('void main() {', `uniform float uSteps;
+          #ifndef TONE_MAPPING
+          ${ShaderChunk.tonemapping_pars_fragment}
+          #endif
+          void main() {`)
         .replace(
           '#include <dithering_fragment>',
           `#include <dithering_fragment>
-          float l = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          gl_FragColor.rgb = vec3(clamp(floor(l * uSteps) / (uSteps - 1.0), 0.0, 1.0));`,
+          vec3 seen = sRGBTransferOETF(vec4(ACESFilmicToneMapping(outgoingLight), 1.0)).rgb;
+          float l = dot(seen, vec3(0.2126, 0.7152, 0.0722));
+          float tone = clamp(floor(l * uSteps) / (uSteps - 1.0), 0.0, 1.0);
+          gl_FragColor = linearToOutputTexel(sRGBTransferEOTF(vec4(vec3(tone), gl_FragColor.a)));`,
         );
     };
     this.customProgramCacheKey = () => 'posterized';
