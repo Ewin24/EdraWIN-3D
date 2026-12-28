@@ -45,7 +45,7 @@ nav a:hover, .lang:hover { text-decoration: underline; }
 .pitch .free { margin-top: 14px; font-size: 17px; }
 .desk { width: 100%; max-width: min(520px, 58vh); justify-self: center; }
 .sheet { position: relative; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); aspect-ratio: 3 / 4; background: #fff; box-shadow: 14px 16px 0 rgb(29 32 35 / 0.16); rotate: 1.2deg; }
-.sheet button { position: relative; padding: 0; border: 0; background: #fff center / 300% 300%; cursor: pointer; box-shadow: inset 0 0 0 0.75px var(--red); }
+.sheet button { position: relative; isolation: isolate; padding: 0; border: 0; background: #fff center / 300% 300%; cursor: pointer; box-shadow: inset 0 0 0 0.75px var(--red); }
 .sheet button:hover { z-index: 1; box-shadow: inset 0 0 0 3px var(--red); }
 .sheet button:focus-visible { z-index: 1; outline-offset: -4px; }
 .sheet span { position: absolute; top: 5px; left: 8px; color: #b3200f; font: 600 15px 'Shantell Sans Variable', cursive; }
@@ -94,13 +94,45 @@ input[type='range']::-moz-range-thumb { width: 28px; height: 58px; border: 0; bo
 .palette { display: flex; height: 64px; margin-top: 28px; }
 .palette span { flex: 1; }
 
-.own { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(28px, 7vw, 120px); align-items: center; background: var(--blue); }
-.own figure { width: 100%; max-width: 440px; justify-self: center; }
-.own img { width: 100%; box-shadow: 14px 16px 0 rgb(29 32 35 / 0.16); }
-.own input { margin-top: 34px; }
-.own h2 + p { margin-top: 18px; font-size: 20px; }
-.own dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; margin: 34px 0; }
-.own dt { font-weight: 700; }
+/* The studio with the lights off. The pictures are rendered on this same background. */
+.own { background: rgb(30 31 35); color: #fff; overflow: clip; }
+.own :focus-visible { outline-color: #fff; }
+.room { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
+.talk > * + * { margin-top: 24px; }
+.talk p { max-width: 30em; font-size: 20px; }
+.own .go:hover { background: #fff; color: var(--ink); }
+.own fieldset { display: flex; flex-wrap: wrap; margin-inline: 0; padding: 0; border: 0; }
+.own legend { margin-bottom: 10px; padding: 0; }
+.own label { position: relative; padding: 11px 20px; border: 2px solid var(--blue); font-weight: 700; cursor: pointer; transition: background 0.25s, color 0.25s; }
+.own label + label { margin-left: -2px; }
+.own label:has(:checked) { background: var(--blue); color: var(--ink); }
+.own label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.own label input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.stage { position: relative; width: 100%; max-width: min(860px, 95vh); aspect-ratio: 760 / 640; justify-self: center; }
+.stage > :is(img, canvas) { position: absolute; left: 23.9%; top: 17.2%; width: 52.2%; height: 82.8%; mask: linear-gradient(#000 74%, transparent 90%), linear-gradient(90deg, transparent, #000 8% 92%, transparent); mask-composite: intersect; }
+.stage > svg { position: absolute; inset: 0; width: 100%; overflow: visible; pointer-events: none; }
+.arc { fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 1; }
+.cone { filter: blur(7px); }
+.stage input { position: absolute; inset: 0; height: 100%; opacity: 0; touch-action: pan-y; }
+.stage input:active { cursor: grabbing; }
+.stage input::-webkit-slider-thumb { width: 2px; height: 100%; margin: 0; }
+.stage input::-moz-range-thumb { width: 2px; height: 100%; }
+.stage input:focus-visible ~ svg .shade { stroke: #fff; stroke-width: 5; }
+.stage > i { position: absolute; right: 0; bottom: 6%; color: var(--blue); pointer-events: none; }
+
+.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(20px, 2.6vw, 44px); margin-top: clamp(48px, 7vw, 96px); }
+.tools dt { margin-top: 14px; font-size: 20px; font-weight: 700; }
+.reel { position: relative; aspect-ratio: 4 / 5; border-bottom: 2px solid var(--blue); }
+.reel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s; }
+.reel img.on { opacity: 1; }
+.reel i { position: absolute; left: 0; top: 0; color: var(--blue); }
+.reel > svg { position: absolute; left: 0; top: 0; width: 44px; rotate: -90deg; }
+.reel circle { fill: none; stroke: #4a5057; stroke-width: 5; }
+.reel .left { stroke: var(--blue); stroke-dasharray: 1; stroke-dashoffset: var(--p, 0.35); transition: stroke-dashoffset 0.2s; }
+.views { display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
+.views img { position: static; min-height: 0; outline: 1px solid #4a5057; opacity: 1; }
+.motion .views img { opacity: 0.12; }
+.motion .views img.on { opacity: 1; }
 
 .end { text-align: center; }
 .end h2 { font-size: clamp(44px, 8vw, 116px); }
@@ -114,22 +146,49 @@ footer p { flex: 1 1 280px; }
 @media (max-width: 900px) {
   header { flex-wrap: wrap; }
   nav { display: none; }
-  .hero, .own, .image .lead { grid-template-columns: minmax(0, 1fr); }
+  .hero, .room, .image .lead { grid-template-columns: minmax(0, 1fr); }
   .how .steps { grid-template-columns: minmax(0, 1fr); }
   .desk { max-width: 440px; }
   .wall ul, .image ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .image ol { row-gap: 20px; }
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
   body { font-size: 17px; }
   header { gap: 6px 16px; }
   header .go { display: none; }
-  .own dl { grid-template-columns: minmax(0, 1fr); }
+  .stage { width: 116%; margin-left: -8%; }
+  .stage > i { right: 8%; bottom: -4%; }
+  .tools dt { font-size: 18px; line-height: 1.2; }
   .wall ul { gap: 10px; }
   .wall b { display: block; padding-left: 12px; font-size: 18px; }
   .wall small { padding-left: 12px; }
 }
+/* Motion: every picture arrives the way it would be drawn. <html class="motion"> is set only when motion is welcome;
+   landing.ts adds .in when an element reaches the screen. Without them everything is already in its final state. */
+@view-transition { navigation: auto; }
+@property --mix { syntax: '<number>'; inherits: true; initial-value: 0.6; }
+.go { transition: background 0.2s, color 0.2s; }
+.motion .sheet:not(.ready) button { background-size: 0; }
+.motion h2 { clip-path: inset(-0.2em 100% -0.2em 0); transition: clip-path 0.8s cubic-bezier(0.3, 0, 0.2, 1); }
+.motion h2.in { clip-path: inset(-0.2em -0.1em -0.2em 0); }
+.motion .ruled::after { background-size: 1.5px 0, 1.5px 0, 0 1.5px, 0 1.5px; transition: background-size 0.6s; }
+.motion .ruled.in::after { background-size: 1.5px 100%, 1.5px 100%, 100% 1.5px, 100% 1.5px; }
+.motion .ruled img { opacity: 0; transition: opacity 0.7s 0.6s; }
+.motion .ruled.in img { opacity: 1; }
+.motion .zoom > div { background-size: 100% 100%; transition: background-size 1.1s 0.5s cubic-bezier(0.5, 0, 0.1, 1); }
+.motion .zoom > div.in { background-size: 300% 300%; }
+.motion .wall li:not(.in) .over { clip-path: inset(0 0 0 100%); }
+.motion .wall li .over { transition-duration: 0.8s; }
+.motion .image li img { clip-path: inset(0 100% 0 0); transition: clip-path 0.7s calc(var(--i) * 0.45s) ease-in-out; }
+.motion .image .in li img { clip-path: inset(-1px); }
+.motion .palette span { transform: scaleY(0); transform-origin: bottom; transition: transform 0.45s calc(var(--i) * 60ms); }
+.motion .palette.in span { transform: none; }
+.motion .arc { stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s; }
+.motion .stage.in .arc { stroke-dashoffset: 0; }
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
   .pic .over { transition: none; }
 }
