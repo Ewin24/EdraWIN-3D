@@ -189,19 +189,25 @@ function hairPrims(style: number, W: number): Prim[] {
   }
   // Loose hair falls to both sides of a parting that runs from the forehead to the crown.
   const long = style === 2;
-  for (const [s, n] of [[-1, 7], [1, 7]] as const)
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1), a = s * (1.12 + 1.85 * t);
-      const root = cap(0.32 + 0.3 * t, 0.33 + 0.6 * t, 1.0), end = cap(a, long ? 0.02 : -0.02 - 0.3 * Math.min(1, t * 1.6), long ? 1.07 : 1.01);
-      const path = over(root, end, 1.035);
-      if (long) {
-        const x = end[0], z = end[2] - (t < 0.3 ? 0.06 : 0), wave = 0.03 * (i % 2 ? 1 : -1);
-        path.push([x * 1.1, -0.12, z + wave], [x * 1.08, -0.6, z - wave], [x * 0.96, -0.98 + 0.03 * (i % 3), z + wave + 0.03]);
-      }
-      const w = long ? [0.05, 0.085, 0.1, 0.12, 0.14, 0.15, 0.14, 0.07] : [0.05, 0.08, 0.09, 0.085, 0.03];
-      out.push(chain(path, w, { ...o, k: 0.05, fine: 4 }));
-    }
-  out.push(chain(over(cap(0.32, 0.5), cap(0.5, 0.97), 1.09), [0.004, 0.01, 0.012, 0.01, 0.004], { op: 'carve', k: 0.05, detail: true })); // parting
+  /** Path of the hair on side `s`, from the front (t = 0) to the back (t = 1), `out` from the head. */
+  const fall = (s: number, t: number, out: number): Vec3[] => {
+    const root = cap(0.32 + 0.3 * t, 0.33 + 0.6 * t), end = cap(s * (1.12 + 1.95 * t), long ? 0.02 : -0.02 - 0.3 * Math.min(1, t * 1.6), long ? 1.07 : 1.01);
+    const path = over(root, end, 1.035 + out);
+    if (!long) return path;
+    const [x, , z] = end, k = 1 + 1.2 * out, front = Math.max(0, 0.05 - 0.2 * t);
+    return [...path, [x * 1.12 * k, -0.14, z * k - front], [x * 1.13 * k, -0.58, z * k - front], [x * (1.05 + out), -0.9 + 0.04 * Math.sin(t * 9), z * (0.98 + out) - front]];
+  };
+  // One mass with a few soft waves, then thin uneven grooves that say which way it is combed.
+  const n = long ? 9 : 7;
+  out.push(...both((s) => Array.from({ length: n }, (_, i) =>
+    chain(fall(s, i / (n - 1), 0), long ? [0.06, 0.09, 0.1, 0.12, 0.14, 0.15, 0.15, 0.12] : [0.06, 0.085, 0.1, 0.095, 0.05], { ...o, k: 0.12, fine: 5 }))));
+  out.push(...both((s) => Array.from({ length: 9 }, (_, i) => {
+    const t = (i + 0.6 + 0.25 * Math.sin(i * 5 + s)) / 9.2, path = fall(s, t, 0.17);
+    // Every third one starts lower: hair does not part at the same height.
+    const from = i % 3 === 1 ? 2 : 1, w = path.slice(from).map((_, j, all) => (j === 0 || j === all.length - 1 ? 0.003 : 0.02));
+    return chain(path.slice(from), w, { op: 'carve', k: 0.07, detail: true });
+  })));
+  out.push(chain(over(cap(0.32, 0.5), cap(0.5, 0.97), 1.09), [0.004, 0.014, 0.016, 0.014, 0.004], { op: 'carve', k: 0.07, detail: true })); // parting
   if (long) out.push(limb([0, 0.1, -0.42], [0, -0.52, -0.42], 0.62 * W, 0.55 * W, { ...o, k: 0.08 })); // fills the back
   else out.push(...both((s) => [limb([s * 0.625 * W, 0.2, 0.1], [s * 0.61 * W, -0.04, 0.07], 0.05, 0.02, { ...o, k: 0.03 })]), blob([0, -0.02, -0.5], [0.5 * W, 0.4, 0.4], { ...o, k: 0.08 })); // sideburns and nape
   return out;
