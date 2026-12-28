@@ -52,3 +52,26 @@ test('any image becomes a step-by-step guide, and a file that is not an image is
   await expect(guide).toHaveCount(0);
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+test('an enlarged square stays clear under the pointer, and the step buttons never move', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1280, height: 1300 }); // taller than the text of a step
+  await page.goto('/app/');
+  await page.getByRole('button', { name: /^Vase / }).click();
+  await page.getByRole('button', { name: 'Enlarge square B2' }).click();
+  const whole = page.getByRole('button', { name: 'Leave square B2' });
+  await whole.hover();
+  await expect(whole).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // The small map goes straight to another square.
+  await page.getByRole('button', { name: 'Enlarge square C2' }).click();
+  await page.getByRole('button', { name: 'Leave square C2' }).click();
+  await expect(page.getByRole('button', { name: 'Enlarge square B2' })).toBeVisible();
+
+  const guide = page.getByRole('region', { name: 'Drawing guide' });
+  const next = guide.getByRole('button', { name: /^(Next|Finish)$/ });
+  const first = await next.boundingBox();
+  while ((await next.textContent()) === 'Next') {
+    await next.click();
+    expect(await next.boundingBox()).toEqual(first);
+  }
+});

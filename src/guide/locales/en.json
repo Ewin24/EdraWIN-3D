@@ -73,7 +73,7 @@
     "cells": "Grid squares",
     "zoomIn": "Enlarge square {{cell}}",
     "zoomOut": "Leave square {{cell}}",
-    "zoomBack": "back",
+    "zoomBack": "see it all",
     "compare": {
       "open": "Compare with my drawing",
       "title": "Your drawing on top",

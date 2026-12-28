@@ -7,6 +7,14 @@ import './guide.css';
 const CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 export const cellName = (i: number) => 'ABC'[i % 3] + (Math.floor(i / 3) + 1);
 
+/** Magnifying glass: enlarge, or go back to the whole picture. */
+const Lens = ({ out = false }) => (
+  <svg className="lens" viewBox="0 0 16 16" aria-hidden="true">
+    <path d={`M10.5 10.5 15 15M4.2 6.5H8.8${out ? '' : 'M6.5 4.2V8.8'}`} />
+    <circle cx="6.5" cy="6.5" r="5.2" />
+  </svg>
+);
+
 /**
  * Frame with the proportions of the paper and its grid, over the reference (`children`, or the 3D view behind it).
  * It also keeps the 3D view still: touching a square enlarges it instead of turning the model.
@@ -63,12 +71,20 @@ export function Stage({ aspect, children }: { aspect: number; children?: ReactNo
                 aria-label={t(cell === null ? 'guide.zoomIn' : 'guide.zoomOut', { cell: cellName(i) })}
                 onClick={() => set({ cell: cell === null ? i : null })}
               >
-                {(grid || cell !== null) && <span aria-hidden="true">{cellName(i)}{cell !== null && ` · ${t('guide.zoomBack')}`}</span>}
+                {(grid || cell !== null) && <span aria-hidden="true">{cellName(i)}<Lens out={cell !== null} />{cell !== null && t('guide.zoomBack')}</span>}
               </button>
             ))}
           </div>
         )}
       </div>
+      {cell !== null && (
+        // Where the enlarged square is, and a way to go straight to another one.
+        <div className="stage-map" role="group" aria-label={t('guide.cells')}>
+          {CELLS.map((i) => (
+            <button key={i} type="button" title={cellName(i)} aria-label={t('guide.zoomIn', { cell: cellName(i) })} aria-current={i === cell || undefined} onClick={() => set({ cell: i })} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

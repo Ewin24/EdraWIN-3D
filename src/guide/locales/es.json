@@ -73,7 +73,7 @@
     "cells": "Cuadros de la cuadrícula",
     "zoomIn": "Ampliar el cuadro {{cell}}",
     "zoomOut": "Salir del cuadro {{cell}}",
-    "zoomBack": "volver",
+    "zoomBack": "ver todo",
     "compare": {
       "open": "Comparar con mi dibujo",
       "title": "Tu dibujo encima",

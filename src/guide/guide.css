@@ -9,13 +9,19 @@
 .stage-cells { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
 .stage-cells.one { grid-template: 1fr / 1fr; }
 .stage-cells button { display: flex; min-width: 0; padding: 4px; border: 0; background: none; cursor: zoom-in; align-items: flex-start; }
-.stage-cells.one button { cursor: zoom-out; }
+/* Never shaded: it covers the whole enlarged picture. */
+.stage-cells.one button, .stage-cells.one button:hover { background: none; cursor: zoom-out; }
 @media (hover: hover) {
+  .stage-cells:not(.one) button:not(:hover, :focus-visible) .lens { display: none; }
   .stage-cells:not(.one) button:hover { background: rgba(0, 102, 204, 0.08); }
 }
 .stage-busy { position: absolute; top: 50%; left: 50%; translate: -50% -50%; margin: 0; padding: 8px 16px; border-radius: 6px; background: #fff; white-space: nowrap; }
 .stage-cells button:focus-visible { outline-offset: -4px; }
-.stage-cells span { padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.85); color: #b3200f; font: 600 13px 'Shantell Sans Variable', cursive; }
+.stage-cells span { display: flex; align-items: center; gap: 5px; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.85); color: #b3200f; font: 600 13px 'Shantell Sans Variable', cursive; }
+.lens { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.stage-map { position: absolute; top: 8px; right: 8px; display: grid; grid-template-columns: repeat(3, 26px); gap: 1px; padding: 1px; background: #b3200f; }
+.stage-map button { height: 26px; padding: 0; border: 0; border-radius: 0; }
+.stage-map [aria-current], .stage-map [aria-current]:hover:not(:disabled) { background: var(--red); }
 
 .guide-steps { display: flex; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; }
 .guide-steps li { flex: 1; }
@@ -38,7 +44,10 @@
 .guide .tool { margin: 6px 0; padding: 0 12px; border: 1px solid var(--lead); color: var(--lead); font-weight: 600; }
 .compare { margin: 6px 0; padding: 6px 12px 12px; border: 1px solid var(--ink); border-radius: 3px; }
 .compare legend { font-weight: 600; }
-.guide-nav { position: sticky; bottom: -16px; margin: 0 -14px -16px; padding: 10px 14px; background: #fff; border-top: 1px solid #ddd; }
+/* Always at the bottom and with fixed columns, so the same button stays under the pointer from step to step. */
+.guide { display: flex; flex-direction: column; }
+.guide .guide-nav { position: sticky; bottom: -16px; display: grid; grid-template-columns: 78px 1fr 112px; margin: auto -14px -16px; padding: 10px 14px; background: #fff; border-top: 1px solid #ddd; }
+.guide .guide-nav button { padding: 4px 6px; }
 @media (max-width: 767px) {
-  .guide-nav { bottom: -10px; margin-bottom: -10px; padding: 6px 14px; }
+  .guide .guide-nav { bottom: -10px; margin-bottom: -10px; padding: 6px 14px; }
 }
