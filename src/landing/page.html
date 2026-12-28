@@ -6,6 +6,11 @@
     <script>
       // Links shared before the app moved to /app/ keep working.
       if (/^#s=/.test(location.hash) || /[?&]s=/.test(location.search)) location.replace('/app/' + location.search + location.hash);
+      // Pictures wait to be drawn only when motion is welcome and landing.ts arrives to draw them.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion');
+        setTimeout(() => window.landingReady || document.documentElement.classList.remove('motion'), 4000);
+      }
     </script>
     <title>{{title}}</title>
     <meta name="description" content="{{description}}" />
@@ -107,22 +112,41 @@
         <div class="palette" role="img" aria-label="{{palette}}"><span style="background:#364d2b"></span><span style="background:#684d32"></span><span style="background:#4b6c89"></span><span style="background:#5d7c3d"></span><span style="background:#6b816d"></span><span style="background:#9ea460"></span><span style="background:#bfb698"></span><span style="background:#dbe3e7"></span></div>
       </section>
 
-      <section class="own">
-        <figure>
-          <img id="lit" src="/landing/light-3.webp" alt="{{lightAlt}}" loading="lazy" />
-          <input id="light" type="range" min="1" max="5" value="3" aria-label="{{lightLabel}}" />
-        </figure>
-        <div>
-          <h2>{{ownT}}</h2>
-          <p>{{own}}</p>
-          <dl>
-            <div><dt>{{own1}}</dt><dd>{{own1d}}</dd></div>
-            <div><dt>{{own2}}</dt><dd>{{own2d}}</dd></div>
-            <div><dt>{{own3}}</dt><dd>{{own3d}}</dd></div>
-            <div><dt>{{own4}}</dt><dd>{{own4d}}</dd></div>
-          </dl>
-          <p><a href="/app/?draw=none">{{ownLink}}</a></p>
+      <section class="own" id="studio">
+        <div class="room">
+          <div class="talk">
+            <h2>{{ownT}}</h2>
+            <p>{{own}}</p>
+            <fieldset>
+              <legend>{{look}}</legend>
+              <label><input type="radio" name="look" value="natural" checked />{{look1}}</label>
+              <label><input type="radio" name="look" value="tones" />{{look2}}</label>
+            </fieldset>
+            <p><a class="go" href="/app/?draw=none">{{ownLink}}</a></p>
+          </div>
+          <div class="stage">
+            <img src="/landing/studio-light-natural-6.webp" alt="{{lightAlt}}" loading="lazy" />
+            <canvas width="600" height="800" aria-hidden="true"></canvas>
+            <input id="light" type="range" min="0" max="100" value="33" aria-label="{{lightLabel}}" />
+            <svg viewBox="0 0 760 640" aria-hidden="true">
+              <defs><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#ffe6b0" stop-opacity=".42" /><stop offset="1" stop-color="#ffe6b0" stop-opacity="0" /></linearGradient></defs>
+              <path class="arc" d="M45 363A340 385 0 0 1 715 363" pathLength="1" />
+              <g class="lamp" transform="translate(264 68) rotate(-23)">
+                <path class="cone" d="M-22 16h44l95 230h-234z" fill="url(#beam)" />
+                <path d="M-7-44h14v18h-14z" fill="#8fcdea" />
+                <path class="shade" d="M-13-28h26l16 44h-58z" fill="#d42a1c" />
+                <ellipse cy="16" rx="24" ry="6" fill="#fff3d6" />
+              </g>
+            </svg>
+            <i>{{lightHint}}</i>
+          </div>
         </div>
+        <dl class="tools">
+          <div><dd class="reel lens"><img src="/landing/studio-lens-1.webp" alt="" loading="lazy" /><img src="/landing/studio-lens-2.webp" alt="" loading="lazy" /><img class="on" src="/landing/studio-lens-3.webp" alt="" loading="lazy" /><img src="/landing/studio-lens-4.webp" alt="" loading="lazy" /><img src="/landing/studio-lens-5.webp" alt="" loading="lazy" /><i data-each="16 mm|24 mm|35 mm|60 mm|135 mm">35 mm</i></dd><dt>{{own1}}</dt><dd>{{own1d}}</dd></div>
+          <div><dd class="reel timer"><img class="on" src="/landing/studio-poses-1.webp" alt="" loading="lazy" /><img src="/landing/studio-poses-2.webp" alt="" loading="lazy" /><img src="/landing/studio-poses-3.webp" alt="" loading="lazy" /><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /><circle class="left" cx="24" cy="24" r="20" pathLength="1" /></svg></dd><dt>{{own2}}</dt><dd>{{own2d}}</dd></div>
+          <div><dd class="reel"><img class="on" src="/landing/studio-faces-1.webp" alt="" loading="lazy" /><img src="/landing/studio-faces-2.webp" alt="" loading="lazy" /><img src="/landing/studio-faces-3.webp" alt="" loading="lazy" /><img src="/landing/studio-faces-4.webp" alt="" loading="lazy" /></dd><dt>{{own3}}</dt><dd>{{own3d}}</dd></div>
+          <div><dd class="reel views"><img class="on" src="/landing/studio-views-1.webp" alt="" loading="lazy" /><img src="/landing/studio-views-2.webp" alt="" loading="lazy" /><img src="/landing/studio-views-3.webp" alt="" loading="lazy" /><img src="/landing/studio-views-4.webp" alt="" loading="lazy" /></dd><dt>{{own4}}</dt><dd>{{own4d}}</dd></div>
+        </dl>
       </section>
 
       <section class="end">
